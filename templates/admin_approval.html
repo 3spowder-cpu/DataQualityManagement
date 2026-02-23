@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | 3S System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <style>
+        * { box-sizing: border-box; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #021a12; }
+        ::-webkit-scrollbar-thumb { background: #1a5c48; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6dffb2; }
+
+        body {
+            margin: 0; padding: 50px 20px; min-height: 100vh;
+            background: radial-gradient(circle at top right, #0e4535 0%, #031d16 100%);
+            background-attachment: fixed;
+            font-family: "Segoe UI", Roboto, sans-serif; 
+            color: #eafff5;
+            overflow-y: auto; overflow-x: hidden;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* Tekstur Carbon Fiber */
+        body::after {
+            content: "";
+            position: fixed; inset: 0;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.12; pointer-events: none; z-index: 0;
+        }
+
+        /* ===== DOUBLE SCANNER ANIMATION ===== */
+        .scanner-container { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
+        .scanner-line {
+            position: absolute; width: 100%; height: 1.5px;
+            background: linear-gradient(to right, transparent, rgba(109, 255, 178, 0.5), transparent);
+        }
+        .scanner-1 { animation: scanVertical 10s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        .scanner-2 { animation: scanVertical 15s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse; opacity: 0.3; }
+        
+        @keyframes scanVertical {
+            0% { top: -5%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 105%; opacity: 0; }
+        }
+
+        h2 { 
+            color: #fff; text-transform: uppercase; letter-spacing: 5px; font-weight: 900;
+            margin-bottom: 40px; text-align: center;
+            background: linear-gradient(90deg, #fff, #6dffb2, #fff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-size: 200% auto; animation: shimmer 6s linear infinite;
+        }
+        @keyframes shimmer { to { background-position: 200% center; } }
+
+        /* Stats Cards Section */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; 
+            width: 100%; max-width: 900px; margin-bottom: 30px; z-index: 2;
+        }
+        .stat-card {
+            padding: 25px; border-radius: 20px; text-align: center;
+            background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(109, 255, 178, 0.15);
+            backdrop-filter: blur(10px); transition: 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); border-color: #6dffb2; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .stat-label { font-size: 11px; letter-spacing: 2px; margin-bottom: 10px; opacity: 0.7; text-transform: uppercase; font-weight: 700; }
+        .stat-value { font-size: 32px; font-weight: 900; text-shadow: 0 0 15px rgba(0,0,0,0.2); }
+        
+        .active-color { color: #6dffb2; }
+        .pending-color { color: #ffca28; }
+        .log-color { color: #7fd3ff; }
+
+        .container-custom {
+            width: 100%; max-width: 900px; background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px); border: 1px solid rgba(109, 255, 178, 0.2);
+            border-radius: 25px; padding: 30px; z-index: 2;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5); margin-bottom: 30px;
+        }
+
+        .container-3s {
+            width: 100%; max-width: 900px; background: rgba(127, 211, 255, 0.05);
+            border: 1px solid rgba(127, 211, 255, 0.3); border-radius: 25px; padding: 30px;
+            margin-bottom: 30px; z-index: 2;
+        }
+        
+        .header-actions { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .nav-group { display: flex; gap: 12px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid rgba(109, 255, 178, 0.3); color: #6dffb2; text-transform: uppercase; font-size: 12px; letter-spacing: 1px; }
+        td { padding: 15px; border-bottom: 1px solid rgba(109, 255, 178, 0.1); }
+        tr:hover { background: rgba(109, 255, 178, 0.03); }
+        
+        /* Buttons */
+        .btn-approve {
+            background: #2ecc71; color: #020d08; padding: 8px 18px; text-decoration: none !important;
+            border-radius: 50px; font-weight: 800; font-size: 11px; transition: 0.3s;
+            border: none; cursor: pointer; text-transform: uppercase;
+        }
+        .btn-approve:hover { background: #6dffb2; box-shadow: 0 0 15px rgba(109, 255, 178, 0.4); transform: scale(1.05); }
+        
+        .btn-reject {
+            background: rgba(255, 77, 77, 0.1); color: #ff4d4d; padding: 8px 18px; text-decoration: none !important;
+            border-radius: 50px; font-weight: 800; font-size: 11px; transition: 0.3s;
+            border: 1px solid #ff4d4d; text-transform: uppercase;
+        }
+        .btn-reject:hover { background: #ff4d4d; color: white; box-shadow: 0 0 15px rgba(255, 77, 77, 0.4); }
+
+        .nav-btn {
+            text-decoration: none !important; padding: 10px 20px; border-radius: 50px; font-size: 11px; font-weight: 700;
+            transition: 0.3s; display: flex; align-items: center; gap: 8px; text-transform: uppercase;
+        }
+        .btn-blue { color: #7fd3ff; border: 1px solid #7fd3ff; background: rgba(127, 211, 255, 0.05); }
+        .btn-blue:hover { background: #7fd3ff; color: #021a12; }
+        
+        .btn-gold { color: #ffca28; border: 1px solid #ffca28; background: rgba(255, 202, 40, 0.05); }
+        .btn-gold:hover { background: #ffca28; color: #021a12; }
+
+        .btn-google { color: #6dffb2; border: 1px solid #6dffb2; background: rgba(109, 255, 178, 0.05); }
+        .btn-google:hover { background: #6dffb2; color: #021a12; }
+
+        .year-pill {
+            display: inline-flex; align-items: center; gap: 10px;
+            background: rgba(111, 255, 255, 0.1); color: #7fd3ff;
+            padding: 6px 15px; border-radius: 50px; border: 1px solid #7fd3ff;
+            margin: 0 8px 8px 0; font-size: 12px; font-weight: 700;
+        }
+        .year-del-btn { color: #ff4d4d; cursor: pointer; text-decoration: none; font-size: 18px; }
+        .year-del-btn:hover { color: #ff0000; }
+        
+        .input-year {
+            background: rgba(255,255,255,0.05); border: 1px solid #7fd3ff; 
+            color: white; padding: 10px 15px; border-radius: 50px; width: 120px; outline: none;
+        }
+        .input-year:focus { border-color: #6dffb2; box-shadow: 0 0 10px rgba(109, 255, 178, 0.2); }
+
+        .flash-msg {
+            background: rgba(109, 255, 178, 0.1); color: #6dffb2; padding: 15px 25px;
+            border-radius: 50px; border: 1px solid #6dffb2; margin-bottom: 25px; font-size: 13px;
+            width: 100%; max-width: 900px; text-align: center; font-weight: 600; z-index: 2;
+        }
+
+        .badge-link {
+            background: rgba(255, 202, 40, 0.1); color: #ffca28; padding: 4px 10px;
+            border: 1px solid #ffca28; border-radius: 4px; font-size: 11px; font-weight: 800;
+        }
+        .badge-active { background: rgba(109, 255, 178, 0.1); color: #6dffb2; border-color: #6dffb2; }
+
+        .info-project {
+            background: rgba(127, 211, 255, 0.08); border: 1px dashed rgba(127, 211, 255, 0.4);
+            padding: 20px; border-radius: 20px; margin-bottom: 30px;
+            display: flex; justify-content: space-between; align-items: center; gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header-actions, .info-project { flex-direction: column; text-align: center; }
+            .nav-group { margin-top: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scanner-container">
+        <div class="scanner-line scanner-1"></div>
+        <div class="scanner-line scanner-2"></div>
+    </div>
+
+    <h2>Admin Control Center</h2>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Active Personnel</div>
+            <div class="stat-value active-color">{{ total_active }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending Approval</div>
+            <div class="stat-value pending-color">{{ total_pending }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Successful Logins</div>
+            <div class="stat-value log-color">{{ total_logs }}</div>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-msg"><i class="fa-solid fa-circle-info"></i> {{ messages[0] }}</div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="container-3s">
+        <h3 style="color: #7fd3ff; font-size: 16px; margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
+            <i class="fa-solid fa-layer-group"></i> 3S Access Year Management
+        </h3>
+        
+        <form action="{{ url_for('tambah_tahun') }}" method="POST" style="margin-bottom: 25px; display: flex; gap: 15px; align-items: center;">
+            <input type="number" name="tahun" class="input-year" placeholder="Tahun 3S" required>
+            <button type="submit" class="btn-approve" style="background: #7fd3ff; color: #021a12;">ADD 3S YEAR</button>
+        </form>
+
+        <div style="display: flex; flex-wrap: wrap;">
+            {% for item in tahun_list %}
+            <div class="year-pill">
+                {{ item.tahun }}
+                <a href="{{ url_for('hapus_tahun', tahun=item.tahun) }}" 
+                    class="year-del-btn" onclick="return confirm('Hapus tahun {{ item.tahun }} dari 3S?')">×</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="container-custom">
+        <div class="header-actions">
+            <a href="{{ url_for('pilih_powder') }}" class="nav-btn btn-google">
+                <i class="fa-solid fa-house"></i> Dashboard
+            </a>
+            <div class="nav-group">
+                <a href="{{ url_for('activity_logs') }}" class="nav-btn btn-gold">
+                    <i class="fa-solid fa-clock-rotate-left"></i> Logs
+                </a>
+                <a href="{{ url_for('user_list') }}" class="nav-btn btn-blue">
+                    <i class="fa-solid fa-users"></i> Users
+                </a>
+            </div>
+        </div>
+
+        <div class="info-project">
+            <div style="font-size: 13px;">
+                <strong style="color: #7fd3ff;"><i class="fa-brands fa-google-drive"></i> Google API System:</strong><br>
+                <span style="opacity: 0.8;">Kelola izin akses edit database secara terpusat.</span>
+            </div>
+            <a href="{{ url_for('admin_edit_access') }}" class="nav-btn btn-google">
+                <i class="fa-solid fa-user-gear"></i> KELOLA AKSES EDIT
+            </a>
+        </div>
+
+        <div style="border-top: 1px solid rgba(109, 255, 178, 0.2); padding-top: 30px; margin-bottom: 40px;">
+            <h3 style="color: #6dffb2; font-size: 16px; margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
+                <i class="fa-solid fa-calendar-days"></i> Matriks Year Management
+            </h3>
+            
+            <form action="{{ url_for('tambah_tahun_matriks') }}" method="POST" style="margin-bottom: 25px; display: flex; gap: 15px; align-items: center;">
+                <input type="number" name="tahun" class="input-year" placeholder="2027" required>
+                <button type="submit" class="btn-approve" style="background: #6dffb2; color: #021a12;">ADD YEAR</button>
+            </form>
+
+            <div style="display: flex; flex-wrap: wrap;">
+                {% for item in tahun_list_matriks %}
+                <div class="year-pill" style="border-color: #6dffb2; color: #6dffb2;">
+                    {{ item.tahun }}
+                    <a href="{{ url_for('hapus_tahun_matriks', tahun=item.tahun) }}" 
+                        class="year-del-btn" onclick="return confirm('Hapus tahun {{ item.tahun }}?')">×</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <h3 style="color: #6dffb2; font-size: 16px; margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
+            <i class="fa-solid fa-user-plus"></i> Registration Requests
+        </h3>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in pending_users %}
+                    <tr>
+                        <td style="font-weight: 700;">{{ user.nama }}</td>
+                        <td style="opacity: 0.8;">{{ user.email }}</td>
+                        <td style="text-align: center; white-space: nowrap;">
+                            <a href="{{ url_for('approve_user', email=user.email) }}" class="btn-approve">
+                                <i class="fa-solid fa-check"></i> APPROVE
+                            </a>
+                            <a href="{{ url_for('reject_user', email=user.email) }}" class="btn-reject" 
+                               onclick="return confirm('Reject request ini?')">
+                                <i class="fa-solid fa-xmark"></i> REJECT
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center; padding: 40px; opacity: 0.5; font-style: italic;">No pending activation requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="container-custom" style="border-color: rgba(255, 202, 40, 0.3);">
+        <h3 style="color: #ffca28; font-size: 16px; margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
+            <i class="fa-solid fa-key"></i> Link Access Requests
+        </h3>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User Info</th>
+                        <th>Requested Link</th>
+                        <th style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in req_pending %}
+                    <tr>
+                        <td><strong>{{ req.nama }}</strong><br><small style="opacity: 0.6;">{{ req.email }}</small></td>
+                        <td><span class="badge-link">{{ req.requested_key }}</span></td>
+                        <td style="text-align: center;">
+                            <a href="{{ url_for('approve_link_request', email=req.email, requested_key=req.requested_key) }}" 
+                               class="btn-approve" style="background: #ffca28; color: #021a12;">
+                                <i class="fa-solid fa-unlock"></i> GRANT ACCESS
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center; padding: 40px; opacity: 0.5; font-style: italic;">No pending access requests.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="container-custom" style="border-color: rgba(109, 255, 178, 0.3);">
+        <h3 style="color: #6dffb2; font-size: 16px; margin-bottom: 20px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
+            <i class="fa-solid fa-user-check"></i> Active Permissions
+        </h3>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Active Link</th>
+                        <th style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in req_approved %}
+                    <tr>
+                        <td><strong>{{ req.nama }}</strong><br><small style="opacity: 0.6;">{{ req.email }}</small></td>
+                        <td><span class="badge-link badge-active">{{ req.requested_key }}</span></td>
+                        <td style="text-align: center; white-space: nowrap;">
+                            <a href="{{ url_for('revoke_link_request', email=req.email, requested_key=req.requested_key) }}" 
+                               class="btn-gold" style="padding: 8px 15px; border-radius: 50px; text-decoration: none; font-size: 10px; margin-right: 5px;"
+                               onclick="return confirm('Kunci akses kembali?')">
+                                <i class="fa-solid fa-lock"></i> LOCK
+                            </a>
+                            <a href="{{ url_for('delete_akses_link', email=req.email, requested_key=req.requested_key) }}" 
+                               class="btn-reject" style="font-size: 10px; padding: 8px 15px; border-radius: 50px;"
+                               onclick="return confirm('Hapus permanen riwayat akses ini?')">
+                                <i class="fa-solid fa-trash"></i> DELETE
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="text-align: center; padding: 40px; opacity: 0.5; font-style: italic;">No active permissions found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'music_player.html' %}
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pilih Kategori - Matriks & Serah Terima</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <style>
+        * { box-sizing: border-box; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #021a12; }
+        ::-webkit-scrollbar-thumb { background: #1a5c48; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6dffb2; }
+
+        body {
+            margin: 0; padding: 0; min-height: 100vh;
+            /* DICERAHKAN: Menggunakan Emerald Deep daripada Hitam */
+            background: radial-gradient(circle at top right, #0e4535 0%, #031d16 100%);
+            background-attachment: fixed;
+            font-family: "Segoe UI", Roboto, sans-serif; 
+            color: #eafff5;
+            overflow-y: auto; overflow-x: hidden;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* Efek Tekstur Carbon Fiber */
+        body::after {
+            content: "";
+            position: fixed; inset: 0;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== STICKY HEADER ===== */
+        .header-sticky {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            /* Header disesuaikan dengan background baru */
+            background: linear-gradient(to bottom, rgba(3, 29, 22, 0.95) 0%, rgba(3, 29, 22, 0.7) 70%, transparent 100%);
+            backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 25px;
+        }
+
+        /* ===== DOUBLE SCANNER ANIMATION ===== */
+        .scanner-container {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1;
+        }
+        .scanner-line {
+            position: absolute; width: 100%; height: 1.5px;
+            background: linear-gradient(to right, transparent, rgba(109, 255, 178, 0.5), transparent);
+        }
+        .scanner-1 { animation: scanVertical 8s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        .scanner-2 { animation: scanVertical 12s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse; opacity: 0.3; }
+        
+        @keyframes scanVertical {
+            0% { top: -5%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 105%; opacity: 0; }
+        }
+
+        .container-custom { 
+            max-width: 1200px; width: 100%; 
+            padding: 20px 30px 100px 30px; z-index: 2; 
+        }
+
+        .top-section { 
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; max-width: 1200px; padding: 20px 30px 10px;
+        }
+
+        .btn-nav-custom {
+            display: inline-flex; align-items: center; gap: 10px;
+            text-decoration: none; color: #6dffb2 !important; font-size: 11px; font-weight: 700;
+            padding: 10px 20px; border: 1px solid rgba(109, 255, 178, 0.25); border-radius: 50px;
+            background: rgba(109, 255, 178, 0.05); backdrop-filter: blur(10px); 
+            transition: 0.4s; text-transform: uppercase; letter-spacing: 2px;
+        }
+
+        .btn-nav-custom:hover {
+            background: rgba(109, 255, 178, 0.15); border-color: #6dffb2;
+            transform: translateX(-5px);
+            box-shadow: 0 0 15px rgba(109, 255, 178, 0.2);
+        }
+
+        .logo { width: 200px; filter: drop-shadow(0 0 15px rgba(109, 255, 178, 0.3)); }
+
+        .header-custom { text-align: center; margin-bottom: 60px; margin-top: 20px; }
+        .header-custom h1 { 
+            font-size: clamp(28px, 6vw, 42px); letter-spacing: 8px; color: #fff; 
+            font-weight: 900; text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, #6dffb2, #fff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-size: 200% auto; animation: shimmer 6s linear infinite;
+        }
+
+        @keyframes shimmer { to { background-position: 200% center; } }
+        
+        .grid-custom { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); 
+            gap: 30px; max-width: 950px; margin: 0 auto; 
+        }
+
+        .card-custom {
+            padding: 60px 40px; border-radius: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px); border: 1px solid rgba(109, 255, 178, 0.15);
+            text-decoration: none; color: inherit; display: flex; flex-direction: column;
+            align-items: center; transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1); 
+            cursor: pointer; text-align: center;
+        }
+
+        .card-custom:hover { 
+            transform: translateY(-15px); 
+            border-color: rgba(109, 255, 178, 0.8); 
+            background: rgba(109, 255, 178, 0.08);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+
+        .card-custom i { font-size: 60px; margin-bottom: 30px; color: #6dffb2; transition: 0.5s; text-shadow: 0 0 20px rgba(109, 255, 178, 0.4); }
+        .card-custom h3 { letter-spacing: 2px; font-size: 20px; font-weight: 700; margin-bottom: 10px;}
+        .card-custom p { font-size: 13px; opacity: 0.7; font-weight: 300; }
+
+        .alert-cyber-center {
+            background: linear-gradient(145deg, #0e4535, #031d16);
+            border: 2px solid #6dffb2; color: #6dffb2;
+            padding: 30px; border-radius: 25px; text-align: center;
+            box-shadow: 0 0 50px rgba(109, 255, 178, 0.4);
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            animation: zoomInNotice 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0, 20, 15, 0.85);
+            backdrop-filter: blur(15px); display: none; justify-content: center; 
+            align-items: center; z-index: 2000; opacity: 0; transition: 0.4s;
+        }
+        .modal-overlay.active { opacity: 1; display: flex; }
+
+        .modal-content-custom {
+            background: linear-gradient(160deg, #0e4535, #031d16);
+            padding: 40px; border-radius: 32px; border: 1px solid rgba(109, 255, 178, 0.4);
+            width: 95%; max-width: 500px; text-align: center; position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .btn-quarter {
+            flex: 1; text-decoration: none; color: #eafff5 !important; background: rgba(255, 255, 255, 0.05);
+            padding: 15px; border-radius: 12px; border: 1px solid rgba(109, 255, 178, 0.3);
+            font-weight: 700; transition: 0.3s; text-transform: uppercase; font-size: 11px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-quarter:hover { background: #6dffb2; color: #021a12 !important; box-shadow: 0 0 15px rgba(109, 255, 178, 0.4); }
+
+        .btn-original { border-color: #f1c40f; color: #f1c40f !important; }
+        .btn-original:hover { background: #f1c40f; color: #020d08 !important; }
+        .btn-close-custom { position: absolute; top: 20px; right: 20px; color: #6dffb2; cursor: pointer; font-size: 22px; opacity: 0.7; transition: 0.3s; }
+        .btn-close-custom:hover { opacity: 1; transform: rotate(90deg); }
+
+        @media (max-width: 600px) {
+            .top-section { flex-direction: column-reverse; gap: 15px; }
+            .logo { width: 120px; }
+        }
+    </style>
+</head>
+<body>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div id="flash-overlay" style="position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 9998;"></div>
+    <div id="flash-container" style="position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9999; width: 90%; max-width: 500px;">
+        {% for category, message in messages %}
+        <div class="alert-cyber-center {{ category }}">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 40px; margin-bottom: 10px;"></i>
+            <span style="text-transform: uppercase; letter-spacing: 2px; font-weight: 800;">{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <div class="scanner-container">
+        <div class="scanner-line scanner-1"></div>
+        <div class="scanner-line scanner-2"></div>
+    </div>
+
+    <div class="header-sticky">
+        <div class="top-section">
+            <a href="{{ url_for('matriks_tahun') }}" class="btn-nav-custom">
+                <i class="fa-solid fa-arrow-left-long"></i> BACK
+            </a>
+            <img src="{{ url_for('static', filename='images/logo-paragon.png') }}" class="logo">
+        </div>
+    </div>
+
+    <div class="container-custom">
+        <div class="header-custom">
+            <h1>MATRIKS & SERAH TERIMA</h1>
+            <p style="letter-spacing: 4px; opacity: 0.8; font-size: 12px; font-weight: 300;">
+                INTEGRATED MONITORING SYSTEM — <span style="color:#6dffb2; font-weight: 700;">{{ tahun }}</span>
+            </p>
+        </div>
+            
+        <div class="grid-custom">
+            <div class="card-custom" onclick="openModal('categoryModal')">
+                <i class="fa-solid fa-database"></i>
+                <h3>MATRIKS POWDER</h3>
+                <p>Main checklist & quality control database</p>
+            </div>
+
+            <div class="card-custom" onclick="openSubModal('serah_terima_br')">
+                <i class="fa-solid fa-file-contract"></i>
+                <h3>SERAH TERIMA BR</h3>
+                <p>Production hand-over & batch records</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal-content-custom">
+            <div class="btn-close-custom" onclick="closeModal('categoryModal')"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div style="color:#6dffb2; font-weight:800; font-size: 14px; margin-bottom:10px; letter-spacing: 4px; text-transform: uppercase;">Selection Menu</div>
+            <p style="font-size: 11px; opacity: 0.8; margin-bottom: 20px;">Pilih kategori matriks yang ingin diakses:</p>
+            <div class="quarter-list">
+                <div class="btn-quarter" onclick="openSubModal('qcfg_j1')"><i class="fa-solid fa-microchip"></i> QCFG J1</div>
+                <div class="btn-quarter" onclick="openSubModal('qcfg_bumil')"><i class="fa-solid fa-flask-vial"></i> QCFG BUMIL</div>
+                <div class="btn-quarter" onclick="openSubModal('qcbulk')"><i class="fa-solid fa-boxes-stacked"></i> QC BULK</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="monthlyModal">
+        <div class="modal-content-custom">
+            <div class="btn-close-custom" onclick="closeModal('monthlyModal')"><i class="fa-solid fa-circle-xmark"></i></div>
+            <div id="monthlyTitle" style="color:#6dffb2; font-weight:900; font-size: 18px; margin-bottom:20px; text-transform: uppercase; letter-spacing: 2px;"></div>
+            <div class="quarter-list" id="monthButtons" style="max-height: 400px; overflow-y: auto; padding-right: 5px;"></div>
+        </div>
+    </div>
+
+    <script>
+        setTimeout(function() {
+            const container = document.getElementById('flash-container');
+            const overlay = document.getElementById('flash-overlay');
+            if (container) {
+                container.style.transition = "0.4s";
+                container.style.opacity = "0";
+                if(overlay) overlay.style.opacity = "0";
+                setTimeout(() => { container.remove(); if(overlay) overlay.remove(); }, 400);
+            }
+        }, 3000);
+
+        const currentYear = "{{ tahun }}";
+        const activeKeys = {{ active_keys | tojson }};
+        const approvedKeys = {{ approved_keys | tojson }};
+        const pendingKeys = {{ pending_keys | tojson }}; 
+        const isAdmin = {{ (current_user.email == 'anonymush84@gmail.com') | tojson }};
+
+        function openModal(id) { 
+            document.getElementById(id).classList.add('active');
+            document.body.style.overflow = 'hidden'; 
+        }
+
+        function closeModal(id) { 
+            document.getElementById(id).classList.remove('active');
+            document.body.style.overflow = 'auto'; 
+        }
+
+        function openSubModal(type) {
+            closeModal('categoryModal');
+            const container = document.getElementById('monthButtons');
+            document.getElementById('monthlyTitle').innerText = type.replace(/_/g, ' ');
+            container.innerHTML = ""; 
+            const months = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+            
+            months.forEach((m) => {
+                const monthLower = m.toLowerCase();
+                const keyToCheck = (currentYear + "_" + type + "_" + monthLower).toUpperCase();
+                const group = document.createElement("div");
+                group.className = "btn-group-custom";
+
+                if (activeKeys.includes(keyToCheck)) {
+                    const btnIntip = document.createElement("a");
+                    btnIntip.className = "btn-quarter";
+                    btnIntip.innerHTML = `<i class="fa-solid fa-eye"></i> <span>${m}</span>`;
+                    btnIntip.href = `/buka-matriks/${type}/${monthLower}`;
+                    group.appendChild(btnIntip);
+
+                    const btnAction = document.createElement("a");
+                    if (isAdmin || approvedKeys.includes(keyToCheck)) {
+                        btnAction.className = "btn-quarter btn-original";
+                        btnAction.innerHTML = `<i class="fa-solid fa-file-excel"></i> <span>LINK</span>`;
+                        btnAction.href = `/buka-link-asli/${type}/${monthLower}`;
+                        btnAction.target = "_blank";
+                    } else if (pendingKeys.includes(keyToCheck)) {
+                        btnAction.className = "btn-quarter";
+                        btnAction.style.borderColor = "#f1c40f"; btnAction.style.color = "#f1c40f";
+                        btnAction.innerHTML = `<i class="fa-solid fa-clock"></i> <span>WAIT</span>`;
+                    } else {
+                        btnAction.className = "btn-quarter";
+                        btnAction.innerHTML = `<i class="fa-solid fa-lock"></i> <span>MINTA</span>`;
+                        btnAction.href = `/request-access/${keyToCheck}`; 
+                    }
+                    group.appendChild(btnAction);
+                } else {
+                    const btnLocked = document.createElement("div");
+                    btnLocked.className = "btn-quarter"; btnLocked.style.opacity = "0.15";
+                    btnLocked.innerHTML = `<i class="fa-solid fa-lock"></i> <span>${m}</span>`;
+                    group.appendChild(btnLocked);
+                }
+                container.appendChild(group);
+            });
+            openModal('monthlyModal');
+        }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal-overlay')) {
+                closeModal(event.target.id);
+            }
+        }
+    </script>
+    {% include 'music_player.html' %}
+</body>
+</html>
+{% include 'maintenance_popup.html' %}

@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Edit Access | Admin Panel</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --emerald-main: #10b981;
+            --emerald-dark: #064e3b;
+            --emerald-glow: rgba(16, 185, 129, 0.4);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+        }
+
+        /* ANIMASI BACKGROUND BERGERAK */
+        body { 
+            background: linear-gradient(-45deg, #022c22, #064e3b, #065f46, #022c22);
+            background-size: 400% 400%;
+            animation: moveGradient 15s ease infinite;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            min-height: 100vh;
+            color: #ecfdf5;
+            overflow-x: hidden;
+        }
+
+        @keyframes moveGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* ANIMASI MASUK (FADE IN) */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* NAVBAR STYLED */
+        .nav-custom {
+            background: rgba(2, 44, 34, 0.8);
+            backdrop-filter: blur(15px);
+            padding: 1rem 2rem;
+            color: white;
+            margin-bottom: 30px;
+            border-bottom: 2px solid var(--emerald-main);
+            box-shadow: 0 4px 15px var(--emerald-glow);
+        }
+
+        /* CARD GLASSMORPHISM */
+        .card { 
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 16px; 
+            border: 1px solid rgba(16, 185, 129, 0.2); 
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            animation: fadeInUp 0.8s ease-out;
+            color: white;
+        }
+
+        .card-header { 
+            background: rgba(16, 185, 129, 0.2) !important;
+            border-bottom: 1px solid var(--emerald-main);
+            color: var(--emerald-main);
+            font-weight: 700; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+        }
+
+        /* BADGE EDIT WITH GLOW */
+        .badge-edit { 
+            font-size: 0.75rem; 
+            padding: 6px 12px; 
+            border-radius: 8px; 
+            background: rgba(255, 255, 255, 0.1); 
+            color: #ecfdf5; 
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            margin: 4px;
+            display: inline-flex;
+            align-items: center;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .badge-edit:hover { 
+            background: var(--emerald-main); 
+            color: #022c22;
+            box-shadow: 0 0 15px var(--emerald-main);
+            transform: scale(1.05) translateY(-2px);
+        }
+        
+        /* FORM ELEMENTS */
+        .form-select, .form-control {
+            background: rgba(0, 0, 0, 0.2) !important;
+            border: 1px solid rgba(16, 185, 129, 0.3) !important;
+            color: white !important;
+            border-radius: 8px;
+        }
+        .form-select option { background: #064e3b; }
+        
+        .border.rounded {
+            background: rgba(0, 0, 0, 0.2) !important;
+            border-color: rgba(16, 185, 129, 0.2) !important;
+        }
+
+        .btn-primary {
+            background: var(--emerald-main);
+            border: none;
+            font-weight: bold;
+            box-shadow: 0 0 10px var(--emerald-glow);
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #34d399;
+            box-shadow: 0 0 20px var(--emerald-main);
+            transform: translateY(-2px);
+        }
+
+        .table { color: #ecfdf5; }
+        .table thead th { 
+            background: rgba(16, 185, 129, 0.1); 
+            color: var(--emerald-main); 
+            border-bottom: 2px solid var(--emerald-main);
+            font-size: 0.75rem;
+        }
+
+        .role-indicator { 
+            font-size: 0.6rem; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .btn-remove-access { color: #f87171; transition: 0.2s; }
+        .btn-remove-access:hover { color: #ef4444; transform: scale(1.2); }
+
+    </style>
+</head>
+<body>
+
+<nav class="nav-custom d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-user-shield me-3 text-emerald" style="font-size: 1.5rem; color: var(--emerald-main); filter: drop-shadow(0 0 5px var(--emerald-main));"></i>
+        <div>
+            <h5 class="mb-0">PANEL IZIN EDIT GOOGLE SHEETS</h5>
+            <small class="text-white-50">Manajemen Akses Editor Berbasis ID Sheet</small>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('manage_links') }}" class="btn btn-info btn-sm text-white" style="background: #0891b2; border: none;">
+            <i class="fas fa-link me-1"></i> Link Manager
+        </a>
+        <a href="{{ url_for('admin_approval') }}" class="btn btn-outline-light btn-sm">
+            <i class="fas fa-chevron-left me-1"></i> Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show border-0 shadow-lg bg-dark text-white" style="border-left: 4px solid var(--emerald-main) !important;" role="alert">
+            <i class="fas fa-info-circle me-2 text-emerald"></i> {{ message }}
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-lg">
+                <div class="card-header p-3">
+                    <i class="fas fa-plus-circle me-2"></i>Beri Akses Edit Baru
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('process_grant_access') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-white-50">Pilih User (Aktif)</label>
+                            <select name="email" class="form-select" required>
+                                <option value="" selected disabled>-- Pilih User --</option>
+                                {% for u in users %}
+                                <option value="{{ u.email }}">{{ u.nama }} ({{ u.email }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-white-50">Pilih Database & Bulan</label>
+                            <div class="border rounded p-3" style="max-height: 250px; overflow-y: auto;">
+                                {% set ns = namespace(current_group='') %}
+                                {% for l in links %}
+                                    {% set parts = l.key_id.split('_') %}
+                                    {% set group_name = parts[0] ~ " - " ~ parts[1:-1]|join(' ') %}
+                                    {% set month_name = parts[-1] %}
+
+                                    {% if group_name != ns.current_group %}
+                                        <div class="fw-bold text-emerald small mt-2 mb-1 border-bottom border-secondary" style="color: var(--emerald-main);">{{ group_name }}</div>
+                                        {% set ns.current_group = group_name %}
+                                    {% endif %}
+                                    
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="sheet_keys" value="{{ l.sheet_id }}" id="chk_{{ loop.index }}">
+                                        <label class="form-check-label small" for="chk_{{ loop.index }}">
+                                            {{ month_name }} ({{ l.key_id }})
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-2 d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-dark border-secondary flex-grow-1" onclick="toggleAll(true)">Pilih Semua</button>
+                                <button type="button" class="btn btn-sm btn-dark border-secondary flex-grow-1" onclick="toggleAll(false)">Hapus Semua</button>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-white-50">Level Akses (Peran)</label>
+                            <select name="peran" class="form-select" required>
+                                <option value="reader" selected>VIEWER (Hanya Lihat)</option>
+                                <option value="writer">EDITOR (Bisa Edit)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow">
+                            <i class="fas fa-user-plus me-2"></i>AKTIFKAN AKSES EDIT
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="alert alert-info mt-4 border-0 shadow-sm small bg-dark text-white" style="border-right: 4px solid #0891b2 !important;">
+                <i class="fas fa-database me-2 text-info"></i> <b>Info:</b> Link kosong? Atur dulu di <b>Link Manager</b>.
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-lg">
+                <div class="card-header p-3">
+                    <i class="fas fa-list me-2"></i>Status Izin Edit Saat Ini
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th class="ps-4">User / Email</th>
+                                    <th>Daftar Akses Terdaftar</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if access_data %}
+                                    {% for email, access_list in access_data.items() %}
+                                    <tr>
+                                        <td class="ps-4">
+                                            <div class="fw-bold text-white" style="font-size: 0.9rem;">{{ email.split('@')[0]|capitalize }}</div>
+                                            <div class="text-white-50 small">{{ email }}</div>
+                                        </td>
+                                        <td class="py-3">
+                                            {% for access in access_list %}
+                                            <div class="badge-edit">
+                                                <i class="fas fa-file-excel me-2 {{ 'text-success' if access.role == 'writer' else 'text-info' }}"></i>
+                                                <span class="fw-bold">{{ access.label }}</span>
+                                                
+                                                <span class="role-indicator {{ 'bg-success text-white' if access.role == 'writer' else 'bg-info text-dark' }} ms-2">
+                                                    {{ 'EDIT' if access.role == 'writer' else 'VIEW' }}
+                                                </span>
+
+                                                <a href="{{ url_for('revoke_akses_link', email=email, sheet_id=access.sheet_id) }}" 
+                                                   onclick="return confirm('Cabut akses untuk user ini?')" 
+                                                   class="btn-remove-access ms-2" 
+                                                   title="Hapus Akses">
+                                                     <i class="fas fa-times-circle"></i>
+                                                </a>
+                                            </div>
+                                            {% endfor %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="2" class="text-center py-5">
+                                            <i class="fas fa-folder-open fa-3x text-white-50 mb-3"></i><br>
+                                            <span class="text-white-50 small">Belum ada izin edit terdaftar.</span>
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAll(source) {
+    checkboxes = document.getElementsByName('sheet_keys');
+    for(var i=0, n=checkboxes.length;i<n;i++) {
+        checkboxes[i].checked = source;
+    }
+}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% include 'music_player.html' %}
+</body>
+</html>

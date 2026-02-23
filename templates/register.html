@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | 3S System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; height: 100vh; display: flex; justify-content: center; align-items: center;
+            background: radial-gradient(circle at top, #0f3d2e 0%, #020d08 90%);
+            font-family: 'Segoe UI', sans-serif; color: #eafff5; overflow: hidden;
+        }
+        .login-card {
+            width: 100%; max-width: 380px; padding: 30px;
+            background: rgba(109, 255, 178, 0.03); backdrop-filter: blur(15px);
+            border: 1px solid rgba(109, 255, 178, 0.2); border-radius: 25px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); text-align: center;
+        }
+        .logo-icon { font-size: 40px; color: #6dffb2; margin-bottom: 15px; filter: drop-shadow(0 0 10px rgba(109, 255, 178, 0.5)); }
+        h2 { letter-spacing: 2px; text-transform: uppercase; color: #b6ffdc; margin-bottom: 5px; }
+        p.subtitle { font-size: 11px; color: #6dffb2; opacity: 0.7; margin-bottom: 25px; }
+        .input-group { position: relative; margin-bottom: 15px; text-align: left; }
+        .input-group i { position: absolute; left: 15px; top: 15px; color: #6dffb2; }
+        input {
+            width: 100%; padding: 12px 15px 12px 45px;
+            background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(109, 255, 178, 0.2);
+            border-radius: 10px; color: #eafff5; outline: none;
+        }
+        button {
+            width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 10px;
+            background: linear-gradient(45deg, #2ecc71, #6dffb2);
+            color: #020d08; font-weight: 800; cursor: pointer; text-transform: uppercase;
+        }
+        .error-msg { background: rgba(255, 109, 109, 0.1); color: #ff6d6d; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 15px; border: 1px solid rgba(255, 109, 109, 0.3); }
+        .footer-link { margin-top: 20px; font-size: 11px; }
+        .footer-link a { color: #6dffb2; text-decoration: none; opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <i class="fa-solid fa-user-plus logo-icon"></i>
+        <h2>New Account</h2>
+        <p class="subtitle">Request Access to Data Quality Management</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="error-msg">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <div class="input-group">
+                <i class="fa-solid fa-id-card"></i>
+                <input type="text" name="nama" placeholder="Full Name" required>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" name="email" placeholder="Email Address" required>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit">Request Activation</button>
+        </form>
+        <div class="footer-link">
+            <a href="{{ url_for('login') }}">Already have an account? Login</a>
+        </div>
+    </div>
+</body>
+</html>

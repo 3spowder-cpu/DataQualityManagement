@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authorized Personnel | 3S System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { 
+            background: #020d08; font-family: 'Segoe UI', sans-serif; color: #eafff5; 
+            padding: 50px; display: flex; flex-direction: column; align-items: center; 
+        }
+        h2 { color: #6dffb2; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 30px; }
+        
+        .container { 
+            width: 100%; max-width: 1100px; background: rgba(109, 255, 178, 0.05); 
+            border: 1px solid rgba(109, 255, 178, 0.2); border-radius: 15px; padding: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .header-actions {
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;
+            flex-wrap: wrap; gap: 15px;
+        }
+
+        .nav-group { display: flex; gap: 15px; align-items: center; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; padding: 15px; border-bottom: 2px solid #2ecc71; color: #2ecc71; font-size: 13px; text-transform: uppercase; }
+        td { padding: 15px; border-bottom: 1px solid rgba(109, 255, 178, 0.1); font-size: 14px; }
+
+        /* Navigation Buttons */
+        .nav-link {
+            text-decoration: none; font-size: 12px; transition: 0.3s; display: flex; align-items: center; gap: 8px;
+            padding: 8px 16px; border-radius: 20px; font-weight: 600;
+        }
+        .back-dashboard { color: #6dffb2; border: 1px solid rgba(109, 255, 178, 0.3); }
+        .back-approval { color: #7fd3ff; border: 1px solid rgba(127, 211, 255, 0.3); }
+        .view-logs { color: #ffca28; border: 1px solid rgba(255, 202, 40, 0.3); }
+        
+        .nav-link:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.05); }
+
+        .btn-del { 
+            color: rgba(255, 77, 77, 0.6); text-decoration: none; font-size: 18px; transition: 0.3s;
+        }
+        .btn-del:hover { color: #ff4d4d; transform: scale(1.2); }
+
+        /* Multi Device & Reset Buttons */
+        .btn-reset, .btn-save-limit {
+            text-decoration: none; font-size: 12px; transition: 0.3s;
+            padding: 5px 8px; border-radius: 6px; display: inline-flex; align-items: center; border: none; cursor: pointer;
+        }
+        
+        .btn-reset {
+            color: #7fd3ff; background: rgba(127, 211, 255, 0.1); border: 1px solid rgba(127, 211, 255, 0.3); margin-left: 10px;
+        }
+        .btn-reset:hover { background: #7fd3ff; color: #020d08; }
+
+        .btn-save-limit {
+            color: #6dffb2; background: rgba(109, 255, 178, 0.1); border: 1px solid rgba(109, 255, 178, 0.3);
+        }
+        .btn-save-limit:hover { background: #2ecc71; color: #020d08; }
+
+        /* Input Limit Styling */
+        .input-limit {
+            width: 50px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(109, 255, 178, 0.3);
+            color: #6dffb2;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-align: center;
+            outline: none;
+        }
+        .input-limit:focus { border-color: #6dffb2; }
+
+        /* Device Info Styling */
+        .device-info-wrapper { display: flex; align-items: center; gap: 8px; }
+        .device-text { 
+            color: #ffca28; font-size: 11px; font-weight: 500; 
+            max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        }
+        .device-empty { color: #777; font-size: 11px; font-style: italic; }
+
+        .flash-msg {
+            background: rgba(109, 255, 178, 0.1); color: #6dffb2; padding: 12px;
+            border-radius: 8px; border: 1px solid #6dffb2; margin-bottom: 20px; font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <h2>Authorized Personnel</h2>
+
+    <div style="width: 100%; max-width: 1100px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; background: rgba(109, 255, 178, 0.05); border: 1px solid rgba(109, 255, 178, 0.2); padding: 15px 25px; border-radius: 12px; box-sizing: border-box;">
+    
+    <div style="display: flex; align-items: center; gap: 15px;">
+        <div style="background: #ff4d4d; color: white; padding: 10px 15px; border-radius: 8px; text-align: center; min-width: 80px;">
+            <div style="font-size: 18px; font-weight: 800; line-height: 1;">{{ expiry_days_left }}</div>
+            <div style="font-size: 9px; text-transform: uppercase; margin-top: 4px;">Hari Lagi</div>
+        </div>
+        <div>
+            <div style="color: #6dffb2; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px;">Status Masa Aktif</div>
+            <div style="color: #ffca28; font-size: 14px; font-weight: bold;">Hingga: {{ current_expiry_date }}</div>
+        </div>
+    </div>
+
+    {% if current_user.email == 'anonymush84@gmail.com' %}
+    <form action="{{ url_for('update_maintenance') }}" method="POST" style="display: flex; align-items: center; gap: 10px;">
+        <label style="color: #777; font-size: 11px;">Salah input? Ubah di sini:</label>
+        <input type="date" name="new_expiry_date" value="{{ current_expiry_date }}" 
+               style="background: #000; border: 1px solid #2ecc71; color: #6dffb2; padding: 6px 10px; border-radius: 4px; font-size: 13px; outline: none;">
+        <button type="submit" style="background: #2ecc71; color: #020d08; border: none; padding: 7px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 12px;">
+            <i class="fa-solid fa-pen-to-square"></i> UPDATE
+        </button>
+    </form>
+    {% endif %}
+</div>
+    
+    <div class="container">
+        <div class="header-actions">
+            <a href="{{ url_for('pilih_powder') }}" class="nav-link back-dashboard">
+                <i class="fa-solid fa-house-chimney"></i> DASHBOARD
+            </a>
+            
+            <div class="nav-group">
+                <a href="{{ url_for('admin_approval') }}" class="nav-link back-approval">
+                    <i class="fa-solid fa-user-plus"></i> APPROVALS
+                </a>
+                <a href="{{ url_for('activity_logs') }}" class="nav-link view-logs">
+                    <i class="fa-solid fa-clock-rotate-left"></i> ACTIVITY LOGS
+                </a>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-msg"><i class="fa-solid fa-circle-check"></i> {{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email Address</th>
+                    <th>Device Limit</th>
+                    <th>Linked Devices</th>
+                    <th style="text-align: center;">Revoke</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.nama }}</td>
+                    <td><small style="opacity: 0.8;">{{ user.email }}</small></td>
+                    <td>
+                        <form action="{{ url_for('set_device_limit', email=user.email) }}" method="POST" style="display: flex; align-items: center; gap: 8px;">
+                            <input type="number" name="limit" class="input-limit" value="{{ user.device_limit if user.device_limit else 1 }}" min="1" max="10">
+                            <button type="submit" class="btn-save-limit" title="Update Limit">
+                                <i class="fa-solid fa-floppy-disk"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+    <div class="device-info-wrapper" style="display: flex; flex-direction: column; gap: 5px;">
+        {% if user.device_id and user.device_id != "" %}
+            {% set device_list = user.device_id.split(',') %}
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="color: #6dffb2; font-size: 11px; font-weight: bold; background: rgba(109, 255, 178, 0.1); padding: 2px 8px; border-radius: 10px;">
+                    <i class="fa-solid fa-layer-group"></i> {{ device_list|length }} / {{ user.device_limit }} Slots
+                </span>
+                <a href="{{ url_for('reset_device', email=user.email) }}" class="btn-reset" 
+                   style="margin: 0; padding: 2px 6px;" title="Reset All Devices" 
+                   onclick="return confirm('Hapus semua perangkat terdaftar?')">
+                    <i class="fa-solid fa-trash-can"></i>
+                </a>
+            </div>
+            
+            <div style="max-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-right: 5px;">
+                {% for dev in device_list %}
+                <div style="background: rgba(255, 255, 255, 0.05); border-left: 2px solid #ffca28; padding: 4px 8px; border-radius: 0 4px 4px 0;">
+                    <div style="color: #ffca28; font-size: 10px; font-weight: 600; display: flex; align-items: center; gap: 5px;">
+                        <i class="{{ 'fa-solid fa-mobile-button' if 'Android' in dev or 'iOS' in dev else 'fa-solid fa-laptop' }}"></i>
+                        {{ dev }}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <span class="device-empty" style="color: #555; font-size: 11px; font-style: italic;">
+                <i class="fa-solid fa-circle-minus"></i> Belum ada perangkat terhubung
+            </span>
+        {% endif %}
+    </div>
+</td>
+                    <td style="text-align: center;">
+                        {% if user.email != 'anonymush84@gmail.com' %}
+                        <a href="{{ url_for('delete_active_user', email=user.email) }}" class="btn-del" 
+                           onclick="return confirm('WARNING: Are you sure you want to permanently revoke access for this user?')">
+                            <i class="fa-solid fa-user-slash"></i>
+                        </a>
+                        {% else %}
+                        <i class="fa-solid fa-shield-halved" style="color: gold;" title="Main Admin (Protected)"></i>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'music_player.html' %}
+</body>
+</html>

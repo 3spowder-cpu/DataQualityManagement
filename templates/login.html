@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | 3S Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        
+        :root {
+            --primary: #6dffb2;
+            --primary-dark: #27ae60;
+            --bg-deep: #020806;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #115e44 0%, #020806 100%);
+            font-family: 'Inter', sans-serif;
+            color: #eafff5;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* ===== CARBON FIBRE - MAX VISIBILITY ===== */
+        body::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.9;
+            background-blend-mode: hard-light;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Scan Line Effect */
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, var(--primary), transparent);
+            box-shadow: 0 0 20px var(--primary);
+            z-index: 1;
+            top: -10%;
+            opacity: 0.6;
+            animation: scan 10s linear infinite;
+        }
+        @keyframes scan {
+            0% { top: -10%; }
+            100% { top: 110%; }
+        }
+
+        @keyframes cardReveal {
+            from { opacity: 0; transform: translateY(20px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 55px 45px;
+            background: rgba(2, 20, 15, 0.9);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(109, 255, 178, 0.3);
+            border-radius: 35px;
+            box-shadow: 0 40px 100px rgba(0, 0, 0, 0.9);
+            text-align: center;
+            z-index: 2;
+            animation: cardReveal 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .login-card i.logo-icon {
+            font-size: 60px;
+            color: var(--primary);
+            margin-bottom: 25px;
+            filter: drop-shadow(0 0 20px rgba(109, 255, 178, 0.5));
+        }
+
+        h2 {
+            letter-spacing: 6px;
+            font-weight: 800;
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            color: #ffffff;
+            font-size: 26px;
+        }
+
+        p.subtitle {
+            font-size: 11px;
+            color: var(--primary);
+            margin-bottom: 45px;
+            opacity: 0.9;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 16px;
+            opacity: 0.9;
+            transition: 0.3s;
+        }
+
+        input {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            background: rgba(0, 0, 0, 0.7);
+            border: 1px solid rgba(109, 255, 178, 0.2);
+            border-radius: 16px;
+            color: #ffffff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            background: #000000;
+            box-shadow: 0 0 15px rgba(109, 255, 178, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 16px;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: #020806;
+            font-weight: 800;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(109, 255, 178, 0.4);
+            filter: brightness(1.1);
+        }
+
+        .error-msg {
+            background: rgba(255, 77, 77, 0.15);
+            color: #ff6d6d;
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 77, 77, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .auth-footer {
+            margin-top: 40px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .auth-footer a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 9px;
+            letter-spacing: 1px;
+            opacity: 0.6;
+            transition: 0.3s;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .auth-footer a:hover {
+            opacity: 1;
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary);
+        }
+
+        .divider { color: #6dffb2; opacity: 0.2; }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="scan-line"></div>
+
+    <div class="login-card">
+        <i class="fa-solid fa-shield-halved logo-icon"></i>
+        <h2>Access Portal</h2>
+        <p class="subtitle">Data Quality Management</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="error-msg">
+                <i class="fa-solid fa-triangle-exclamation"></i> {{ messages[0] }}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+            <div class="input-group">
+                <i class="fa-solid fa-envelope"></i> 
+                <input type="email" name="email" placeholder="USER EMAIL" required>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" name="password" placeholder="PASSWORD" required>
+            </div>
+            <button type="submit">AUTHORIZE LOGIN</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="{{ url_for('register') }}">Create Account</a>
+            <span class="divider">|</span>
+            <a href="{{ url_for('change_password') }}">Change Password</a>
+            <span class="divider">|</span>
+            <a href="{{ url_for('forgot_password') }}">Forgot Password?</a>
+        </div>
+    </div>
+
+</body>
+</html>
+
+{% include 'maintenance_popup.html' %}

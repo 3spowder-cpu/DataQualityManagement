@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP | 3S System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* CSS Sama Seperti Di Atas untuk Konsistensi */
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 0; height: 100vh; display: flex; justify-content: center; align-items: center; background: radial-gradient(circle at top, #0f3d2e 0%, #020d08 90%); font-family: 'Segoe UI', sans-serif; color: #eafff5; }
+        .card { width: 100%; max-width: 400px; padding: 40px; background: rgba(109, 255, 178, 0.03); backdrop-filter: blur(15px); border: 1px solid rgba(109, 255, 178, 0.2); border-radius: 25px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7); text-align: center; }
+        .card i.main-icon { font-size: 45px; color: #6dffb2; margin-bottom: 20px; filter: drop-shadow(0 0 10px rgba(109, 255, 178, 0.5)); }
+        h2 { letter-spacing: 2px; text-transform: uppercase; color: #b6ffdc; margin-bottom: 5px; }
+        p.subtitle { font-size: 11px; color: #6dffb2; opacity: 0.7; margin-bottom: 25px; }
+        .input-group { position: relative; margin-bottom: 15px; text-align: left; }
+        .input-group i { position: absolute; left: 15px; top: 15px; color: #6dffb2; }
+        input { width: 100%; padding: 14px 15px 14px 45px; background: rgba(0, 0, 0, 0.4); border: 1px solid rgba(109, 255, 178, 0.2); border-radius: 12px; color: #eafff5; outline: none; transition: 0.3s; }
+        button { width: 100%; padding: 14px; margin-top: 10px; border: none; border-radius: 12px; background: linear-gradient(45deg, #2ecc71, #6dffb2); color: #020d08; font-weight: 800; text-transform: uppercase; cursor: pointer; }
+        .error-msg { background: rgba(255, 109, 109, 0.1); color: #ff6d6d; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 20px; border: 1px solid rgba(255, 109, 109, 0.3); }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <i class="fa-solid fa-key main-icon"></i>
+        <h2>Reset Password</h2>
+        <p class="subtitle">Verifying for: {{ email }}</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="error-msg">{{ messages[0] }}</div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="{{ url_for('reset_password') }}" method="POST">
+            <input type="hidden" name="email" value="{{ email }}">
+            
+            <div class="input-group">
+                <i class="fa-solid fa-shield-halved"></i>
+                <input type="text" name="otp" placeholder="Enter 6-Digit OTP" required maxlength="6">
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" name="new_password" placeholder="New Password" required>
+            </div>
+            <div class="input-group">
+                <i class="fa-solid fa-check-double"></i>
+                <input type="password" name="confirm_password" placeholder="Confirm New Password" required>
+            </div>
+            <button type="submit">Update Password</button>
+        </form>
+    </div>
+</body>
+</html>

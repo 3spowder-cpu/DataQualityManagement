@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Manager | Corporate QC</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #1e293b;
+            --accent-blue: #3b82f6;
+            --bg-soft: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+        body { background-color: var(--bg-soft); font-family: 'Inter', 'Segoe UI', sans-serif; color: #334155; }
+        
+        .nav-corporate { 
+            background: var(--primary-dark); 
+            padding: 1rem 2rem; 
+            color: white; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); 
+            margin-bottom: 30px;
+        }
+        
+        .card { 
+            border: 1px solid var(--border-color); 
+            border-radius: 12px; 
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            background: #ffffff;
+            margin-bottom: 20px;
+        }
+        .card-header {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            border-radius: 12px 12px 0 0 !important;
+        }
+
+        .form-label { font-weight: 600; font-size: 0.8rem; color: #475569; margin-bottom: 5px; }
+        .form-select, .form-control {
+            padding: 0.7rem;
+            border-color: var(--border-color);
+            font-size: 0.9rem;
+            border-radius: 8px;
+        }
+
+        .btn-save-corp { 
+            background: var(--accent-blue); 
+            color: white; 
+            border: none; 
+            font-weight: 600; 
+            padding: 0.8rem;
+            transition: all 0.2s;
+            border-radius: 8px;
+        }
+        .btn-save-corp:hover { background: #2563eb; transform: translateY(-1px); color: white; }
+        
+        .table thead th {
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+            padding: 15px;
+            border-bottom: 2px solid var(--border-color);
+        }
+        .table tbody td { padding: 15px; vertical-align: middle; border-bottom: 1px solid #f1f5f9; }
+        
+        .badge-key {
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-family: monospace;
+            border: 1px solid #dbeafe;
+        }
+
+        .btn-delete { 
+            color: #ef4444; 
+            background: #fef2f2; 
+            border: 1px solid #fee2e2;
+            padding: 5px 10px;
+            border-radius: 6px;
+        }
+        .btn-delete:hover { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+
+<nav class="nav-corporate d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center">
+        <i class="fas fa-database me-3 text-info" style="font-size: 1.5rem;"></i>
+        <div>
+            <h5 class="mb-0 fw-bold">MASTER LINK DATABASE</h5>
+            <small style="opacity: 0.8; font-size: 0.7rem;">Control Center for QC Matrix Links</small>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('admin_edit_access') }}" class="btn btn-info btn-sm text-white px-3">
+            <i class="fas fa-user-lock me-1"></i> Access Manager
+        </a>
+        <a href="{{ url_for('admin_approval') }}" class="btn btn-outline-light btn-sm px-3 border-secondary">
+            <i class="fas fa-home me-1"></i> Dashboard
+        </a>
+    </div>
+</nav>
+
+<div class="container-fluid px-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category if category != 'message' else 'info' }} alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+            <i class="fas fa-info-circle me-2"></i> {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="card shadow-sm sticky-top" style="top: 20px; z-index: 100;">
+                <div class="card-header"><i class="fas fa-plus-circle me-2"></i>Setup Periode & Link</div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('manage_links') }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label text-uppercase">Tahun</label>
+                            <select name="tahun" class="form-select"required>
+                            {% for t in tahun_list %}
+                            <option value="{{ t }}">{{ t }}</option>
+                              {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label text-uppercase">Kategori QC</label>
+                            <select name="kategori" class="form-select" required>
+                                <option value="" disabled selected>Pilih Kategori...</option>
+                                {% for k in kategori_list %}
+                                <option value="{{ k }}">{{ k }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label text-uppercase">Bulan</label>
+                            <select name="bulan" class="form-select" required>
+                                {% for b in bulan_list %}
+                                <option value="{{ b }}">{{ b }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label text-uppercase">Google Sheet ID</label>
+                            <input type="text" name="sheet_id" class="form-control" placeholder="Paste ID unik saja..." required>
+                            <div class="form-text mt-2" style="font-size: 0.7rem;">Pastikan ID sudah benar sesuai dengan file Google Sheet.</div>
+                        </div>
+
+                        <button type="submit" class="btn btn-save-corp w-100 shadow-sm">
+                            <i class="fas fa-save me-2"></i>SIMPAN DATA LINK
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="fas fa-list me-2"></i>Database Link Terdaftar</span>
+                    <span class="badge bg-primary rounded-pill">{{ links|length }} Data</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Key ID (Periode)</th>
+                                    <th>Google Sheet ID</th>
+                                    <th class="text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if not links %}
+                                <tr>
+                                    <td colspan="3" class="text-center py-5 text-muted">
+                                        <i class="fas fa-folder-open d-block mb-3" style="font-size: 2rem; opacity: 0.3;"></i>
+                                        Belum ada data link yang terdaftar.
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% for link in links %}
+                                <tr>
+                                    <td>
+                                        <span class="badge-key">{{ link.key_id }}</span>
+                                    </td>
+                                    <td>
+                                        <code class="text-muted" style="font-size: 0.75rem;">{{ link.sheet_id }}</code>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="d-flex justify-content-center gap-2">
+                                            <a href="https://docs.google.com/spreadsheets/d/{{ link.sheet_id }}" target="_blank" class="btn btn-sm btn-outline-primary" title="Buka Spreadsheet">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </a>
+                                            <a href="{{ url_for('delete_link', key_id=link.key_id) }}" 
+                                               class="btn-delete" 
+                                               onclick="return confirm('Apakah Anda yakin ingin menghapus data {{ link.key_id }}?')"
+                                               title="Hapus Data">
+                                                <i class="fas fa-trash-alt"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% include 'music_player.html' %}
+</body>
+</html>

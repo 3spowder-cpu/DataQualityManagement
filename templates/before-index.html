@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Category | 3S System</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --primary: #7fd3ff;
+            --accent: #2ecc71;
+            --warning: #ffc107;
+            --danger: #ff4d4d;
+            --bg-dark: #020817;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(127, 211, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            font-family: 'Inter', "Segoe UI", sans-serif;
+            /* UPDATE: Background Gradient dari Matriks */
+            background: radial-gradient(circle at top, #0c2c5f 0%, #020817 75%);
+            background-attachment: fixed;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto; 
+            overflow-x: hidden;
+        }
+
+        /* UPDATE: Carbon Fibre Background Effect */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: 
+                url('https://www.transparenttextures.com/patterns/carbon-fibre.png'),
+                radial-gradient(circle at 50% 0%, rgba(0, 140, 255, 0.15), transparent 50%);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* UPDATE: Double Scan Line Animation */
+        .scan-container {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1;
+        }
+        .scan-line {
+            position: absolute; width: 100%; height: 2px;
+            background: linear-gradient(to right, transparent, rgba(127, 211, 255, 0.4), transparent);
+            box-shadow: 0 0 15px rgba(127, 211, 255, 0.5);
+        }
+        .line-1 { animation: scanMove 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        .line-2 { animation: scanMove 9s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse; opacity: 0.3; }
+
+        @keyframes scanMove {
+            0% { top: -5%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 105%; opacity: 0; }
+        }
+
+        .header-sticky {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(2, 8, 23, 0.9) 0%, rgba(2, 8, 23, 0.7) 70%, transparent 100%);
+            backdrop-filter: blur(10px);
+            padding-bottom: 20px;
+        }
+
+        .top-section {
+            width: 100%;
+            max-width: 1200px;
+            padding: 20px 50px 10px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            z-index: 1001;
+        }
+
+        .logo {
+            width: 200px;
+            filter: brightness(1.1) drop-shadow(0 0 10px rgba(127,211,255,0.1));
+            transition: 0.4s;
+        }
+
+        .user-info {
+            font-size: 11px;
+            letter-spacing: 1px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(127, 211, 255, 0.05);
+            padding: 8px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            padding: 20px 20px 80px 20px;
+            z-index: 2;
+            text-align: center;
+        }
+
+        .title {
+            font-size: 38px;
+            letter-spacing: 12px;
+            background: linear-gradient(to bottom, #fff 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            letter-spacing: 6px;
+            color: var(--primary);
+            opacity: 0.6;
+            margin-bottom: 50px;
+        }
+
+        .selection-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .choice-card {
+            position: relative;
+            padding: 60px 30px;
+            border-radius: 28px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            text-decoration: none;
+            color: white;
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            backdrop-filter: blur(15px);
+            overflow: hidden;
+        }
+
+        .choice-card:hover {
+            transform: translateY(-10px);
+            background: rgba(127, 211, 255, 0.07);
+            border-color: rgba(127, 211, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        .choice-card i {
+            font-size: 60px;
+            color: var(--primary);
+            margin-bottom: 30px;
+            transition: 0.5s;
+        }
+
+        .choice-card h3 { font-size: 18px; letter-spacing: 1.5px; margin: 0; font-weight: 700; }
+
+        .reject-theme i { color: var(--danger) !important; }
+
+        .admin-panel {
+            padding: 40px;
+            border-radius: 30px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            margin-top: 40px;
+        }
+
+        .btn-admin {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-admin:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+
+        .google-access-box {
+            margin-top: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 24px;
+            border: 1px solid var(--glass-border);
+            text-align: left;
+        }
+
+        .input-cyber {
+            width: 100%;
+            padding: 15px;
+            background: rgba(0,0,0,0.4);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: #fff;
+            outline: none;
+        }
+
+        .dashboard-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+
+        .btn-logout {
+            transition: 0.3s;
+            background: rgba(255, 77, 77, 0.05);
+        }
+
+        .maintenance-mini-info {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 202, 40, 0.05);
+            border: 1px solid rgba(255, 202, 40, 0.2);
+            padding: 4px 12px;
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .selection-grid { grid-template-columns: 1fr; }
+            .top-section { flex-direction: column; gap: 10px; padding: 15px; }
+            .logo { width: 120px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="scan-container">
+        <div class="scan-line line-1"></div>
+        <div class="scan-line line-2"></div>
+    </div>
+
+    <div class="header-sticky">
+        <div class="top-section">
+            <img src="{{ url_for('static', filename='images/logo-paragon.png') }}" class="logo" alt="Paragon Logo">
+            
+            <div style="display: flex; flex-direction: column; align-items: flex-end;">
+                <div class="user-info">
+                    <i class="fa-solid fa-circle-user" style="font-size: 18px;"></i>
+                    <div style="text-align: right;">
+                        <strong>{{ current_user.nama }}</strong>
+                    </div>
+                </div>
+                
+                {% if current_user.email == 'anonymush84@gmail.com' %}
+                <div class="maintenance-mini-info">
+                    <span style="color: #ffca28; font-size: 9px; font-weight: bold; text-transform: uppercase;">
+                        <i class="fa-solid fa-clock"></i> Exp: {{ expiry_days_left }} Days
+                    </span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1 class="title">Select Category</h1>
+        <div class="subtitle">PILIH KATEGORI SISTEM</div>
+
+        <div class="selection-grid">
+            <a href="{{ url_for('matriks_tahun') }}" class="choice-card">
+                <i class="fa-solid fa-file-signature"></i>
+                <h3>MATRIKS & SERAH TERIMA<br>BR PRODUKSI</h3>
+                <p style="font-size: 11px; opacity: 0.4; margin-top: 15px;">Quality Data Management Interface</p>
+            </a>
+
+            <a href="{{ url_for('index') }}" class="choice-card reject-theme">
+                <i class="fa-solid fa-file-circle-xmark"></i>
+                <h3>3S POWDER</h3>
+                <p style="font-size: 11px; opacity: 0.4; margin-top: 15px;">Monitoring Reject & Performance Analytics</p>
+            </a>
+        </div>
+
+        {% if current_user.email == 'anonymush84@gmail.com' %}
+        <div class="admin-panel">
+            <p style="color: var(--accent); font-size: 12px; font-weight: 800; margin-bottom: 25px; letter-spacing: 4px; text-transform: uppercase;">
+                <i class="fa-solid fa-shield-halved" style="margin-right: 8px;"></i> Administrator Control Panel
+            </p>
+            
+            <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px;">
+                <a href="{{ url_for('admin_approval') }}" class="btn-admin" style="background: var(--accent); color: var(--bg-dark);">
+                    <i class="fa-solid fa-users-gear"></i> User Activation
+                </a>
+                <a href="{{ url_for('manage_links') }}" class="btn-admin" style="background: #3498db; color: white;">
+                    <i class="fa-solid fa-link"></i> Manage Database Links
+                </a>
+                <a href="{{ url_for('admin_monitor_akses') }}" class="btn-admin" style="background: #e67e22; color: white;">
+                    <i class="fa-solid fa-eye"></i> Access Monitor
+                </a>
+            </div>
+
+            <div class="google-access-box">
+                <p style="color: var(--warning); font-size: 11px; font-weight: 800; margin-bottom: 20px; letter-spacing: 2px; text-transform: uppercase;">
+                    <i class="fa-solid fa-user-lock" style="margin-right: 8px;"></i> Google Drive Access Manager (3S)
+                </p>
+                
+                <form action="/proses_akses_3s" method="POST">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                        <div>
+                            <label class="form-label" style="font-size: 10px; color: var(--primary); font-weight: bold;">Email User Target</label>
+                            <select name="email_user" class="input-cyber" required>
+                                <option value="" disabled selected>-- Pilih Email User --</option>
+                                {% for u in users %}
+                                <option value="{{ u[1] }}">{{ u[0] }} ({{ u[1] }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size: 10px; color: var(--primary); font-weight: bold;">Security Access Level</label>
+                            <select name="peran" class="input-cyber">
+                                <option value="reader">VIEWER (Read Only)</option>
+                                <option value="writer">EDITOR (Full Access)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <label class="form-label" style="font-size: 10px; color: var(--primary); font-weight: bold;">Dashboard Repository (Bulk Selection)</label>
+                    <div class="input-cyber" style="padding: 10px; min-height: 180px; max-height: 280px; overflow-y: auto;">
+                        
+                        <div style="padding: 10px; border-bottom: 1px solid var(--glass-border); margin-bottom: 10px; display: flex; gap: 12px;">
+                            <button type="button" onclick="toggleAll3S(true)" style="background: rgba(127,211,255,0.1); border: 1px solid var(--primary); color: var(--primary); font-size: 9px; cursor: pointer; border-radius: 6px; padding: 5px 12px; font-weight: bold;">Check All</button>
+                            <button type="button" onclick="toggleAll3S(false)" style="background: rgba(255,77,77,0.1); border: 1px solid var(--danger); color: var(--danger); font-size: 9px; cursor: pointer; border-radius: 6px; padding: 5px 12px; font-weight: bold;">Clear All</button>
+                        </div>
+
+                        <div class="input-cyber" style="padding: 10px; min-height: 250px; max-height: 450px; overflow-y: auto; background: rgba(0,0,0,0.2); border-radius: 12px; border: 1px solid rgba(127, 211, 255, 0.1);">
+    
+    {% if buttons %}
+        {% for btn in buttons %}
+        <div class="dashboard-item" style="display: flex; align-items: center; padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+            
+            <input type="checkbox" name="id_terpilih" value="{{ btn.sheet_id }}" id="chk_{{ loop.index }}" style="width: 18px; height: 18px; margin-right: 15px; cursor: pointer;">
+            
+            <label for="chk_{{ loop.index }}" style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <div style="display: flex; flex-direction: column;">
+                    <span style="font-size: 13px; font-weight: 700; color: #fff; text-transform: uppercase;">
+                        {{ btn.button_label }}
+                    </span>
+                    
+                    <div style="display: flex; gap: 15px; margin-top: 4px; align-items: center;">
+                        <span style="font-size: 10px; color: #6dffb2; font-weight: 800;">
+                            <i class="fa-solid fa-microchip" style="font-size: 9px;"></i> {{ btn.module_name if btn.module_name else 'No Module' }}
+                        </span>
+
+                        <span style="font-size: 10px; color: #7fd3ff; font-weight: 800; border-left: 1px solid rgba(255,255,255,0.2); padding-left: 10px;">
+                            <i class="fa-solid fa-calendar-check" style="font-size: 9px;"></i> {{ btn.tahun if btn.tahun else 'No Year' }}
+                        </span>
+                    </div>
+                </div>
+            </label>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div style="text-align: center; padding: 30px; opacity: 0.5;">
+            <p>Data dashboard 3S tidak ditemukan di database.</p>
+        </div>
+    {% endif %}
+</div>
+
+                    <button type="submit" class="btn-admin" style="width: 100%; margin-top: 20px; background: var(--warning); color: #000; font-weight: 800; font-size: 14px;">
+                        <i class="fa-solid fa-paper-plane"></i> GRANT ACCESS NOW
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 40px;">
+            <a href="{{ url_for('logout') }}" class="btn-logout" style="color: var(--danger); border: 1px solid rgba(255,77,77,0.3); border-radius: 12px; text-decoration: none; padding: 12px 30px; font-size: 12px; font-weight: bold;">
+                <i class="fa-solid fa-power-off" style="margin-right: 8px;"></i> LOGOUT DARI SISTEM
+            </a>
+            <a href="{{ url_for('gate') }}" style="color: #555; text-decoration: none; font-size: 11px;">
+                <i class="fa-solid fa-arrow-left" style="margin-right: 5px;"></i> BACK TO LOGIN
+            </a>
+        </div>
+    </div>
+
+    <script>
+    function toggleAll3S(source) {
+        var checkboxes = document.getElementsByName('id_terpilih');
+        for(var i=0, n=checkboxes.length;i<n;i++) {
+            checkboxes[i].checked = source;
+        }
+    }
+    </script>
+    {% include 'music_player.html' %}
+</body>
+</html>
+
+{% include 'maintenance_popup.html' %}

@@ -1,0 +1,282 @@
+<style>
+    .music-header-bar {
+        position: fixed; bottom: 0; left: 0; width: 100%;
+        background: rgba(2, 13, 8, 0.98);
+        border-top: 2px solid rgba(109, 255, 178, 0.3);
+        padding: 12px 20px; backdrop-filter: blur(15px);
+        display: flex; justify-content: center; align-items: center;
+        gap: 15px; z-index: 10000; font-family: 'Inter', sans-serif;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .music-header-bar.hidden { transform: translateY(100%); }
+
+    /* TOMBOL RESTORE - SEKARANG BISA DIGESER */
+    #music-restore-btn {
+        position: fixed; 
+        bottom: 20px; 
+        right: 20px;
+        background: #6dffb2; 
+        color: #020d08;
+        padding: 10px 20px; 
+        border-radius: 50px;
+        font-size: 11px; 
+        font-weight: 800; 
+        border: 2px solid #020d08;
+        cursor: move; /* Kursor berubah jadi simbol geser */
+        z-index: 99999; 
+        display: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        user-select: none;
+        touch-action: none;
+    }
+
+    .playlist-wrapper {
+        display: flex; align-items: center; gap: 10px;
+        background: rgba(255,255,255,0.03); padding: 5px 15px;
+        border-radius: 50px; border: 1px solid rgba(109, 255, 178, 0.1);
+    }
+
+    .track-pill {
+        padding: 8px 16px; border-radius: 50px; border: 1px solid rgba(109, 255, 178, 0.3);
+        color: #6dffb2; font-size: 11px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .track-pill.active { background: #6dffb2; color: #020d08; }
+
+    .off-pill {
+        padding: 8px 16px; border-radius: 50px; border: 1px solid rgba(255, 77, 77, 0.4);
+        color: #ff4d4d; font-size: 11px; font-weight: 800; cursor: pointer;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .off-pill.active { background: #ff4d4d; color: white; }
+
+    .hide-logic-btn {
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #aaa; padding: 8px 15px; border-radius: 50px;
+        font-size: 10px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; gap: 8px;
+    }
+
+    .rotating { animation: spin 4s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    body { padding-bottom: 80px !important; }
+<style>
+    .music-header-bar {
+        position: fixed; bottom: 0; left: 0; width: 100%;
+        background: rgba(2, 13, 8, 0.98);
+        border-top: 2px solid rgba(109, 255, 178, 0.3);
+        padding: 12px 20px; backdrop-filter: blur(15px);
+        display: flex; justify-content: center; align-items: center;
+        gap: 15px; z-index: 10000; font-family: 'Inter', sans-serif;
+        box-shadow: 0 -4px 20px rgba(0,0,0,0.6);
+        transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .music-header-bar.hidden { transform: translateY(100%); }
+
+    #music-restore-btn {
+        position: fixed; bottom: 20px; right: 20px;
+        background: #6dffb2; color: #020d08;
+        padding: 10px 20px; border-radius: 50px;
+        font-size: 11px; font-weight: 800; border: 2px solid #020d08;
+        cursor: move; z-index: 99999; display: none;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        user-select: none; touch-action: none;
+    }
+
+    .playlist-wrapper {
+        display: flex; align-items: center; gap: 10px;
+        background: rgba(255,255,255,0.03); padding: 5px 15px;
+        border-radius: 50px; border: 1px solid rgba(109, 255, 178, 0.1);
+    }
+
+    .track-pill {
+        padding: 8px 16px; border-radius: 50px; border: 1px solid rgba(109, 255, 178, 0.3);
+        color: #6dffb2; font-size: 11px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .track-pill.active { background: #6dffb2; color: #020d08; }
+
+    .off-pill {
+        padding: 8px 16px; border-radius: 50px; border: 1px solid rgba(255, 77, 77, 0.4);
+        color: #ff4d4d; font-size: 11px; font-weight: 800; cursor: pointer;
+        display: flex; align-items: center; gap: 8px;
+    }
+    .off-pill.active { background: #ff4d4d; color: white; }
+
+    .hide-logic-btn {
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #aaa; padding: 8px 15px; border-radius: 50px;
+        font-size: 10px; font-weight: 700; cursor: pointer;
+        display: flex; align-items: center; gap: 8px;
+    }
+
+    .rotating { animation: spin 4s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    body { padding-bottom: 80px !important; }
+</style>
+
+<div id="music-restore-btn" onmousedown="startDragging(event)" ontouchstart="startDragging(event)">
+    <i class="fa-solid fa-arrows-up-down-left-right"></i> 
+    <span onclick="toggleMusicBar(false)" style="cursor:pointer; margin-left:5px;">MUNCULKAN MUSIC</span>
+</div>
+
+<div class="music-header-bar" id="musicBar">
+    <div class="playlist-wrapper">
+        <span style="font-size: 9px; color: #6dffb2; opacity: 0.5; font-weight: 800;">3S AUDIO:</span>
+        <div class="track-pill" id="pill-0" onclick="selectTrack(0)">
+            <i class="fa-solid fa-play"></i> LANGKAH BAIKMU
+        </div>
+        <div class="track-pill" id="pill-1" onclick="selectTrack(1)">
+            <i class="fa-solid fa-play"></i> MARS PARAGON
+        </div>
+        <div style="width: 1px; height: 18px; background: rgba(109, 255, 178, 0.2); margin: 0 5px;"></div>
+        <div class="off-pill" id="pill-off" onclick="stopAudio()">
+            <i class="fa-solid fa-power-off"></i> STOP MUSIC
+        </div>
+        <div style="width: 1px; height: 18px; background: rgba(109, 255, 178, 0.2); margin: 0 5px;"></div>
+        <button class="hide-logic-btn" onclick="toggleMusicBar(true)">
+            <i class="fa-solid fa-eye-slash"></i> HILANGKAN TOMBOL MUSIC
+        </button>
+    </div>
+</div>
+
+<audio id="globalAudio" preload="auto" loop></audio>
+
+<script>
+    const audio = document.getElementById('globalAudio');
+    const musicBar = document.getElementById('musicBar');
+    const restoreBtn = document.getElementById('music-restore-btn');
+
+    const playlist = [
+        { name: "LANGKAH BAIKMU", file: "TERUSKAN LANGKAH BAIKMU.mp3" },
+        { name: "MARS PARAGON", file: "MARS PARAGON.mp3" }
+    ];
+
+    // Ambil data dari localStorage (tetap tersimpan meski logout/tutup tab)
+    let currentTrackIndex = localStorage.getItem('music_index') !== null ? parseInt(localStorage.getItem('music_index')) : 0;
+    let isMuted = localStorage.getItem('music_muted') === 'true'; 
+    let isBarHidden = localStorage.getItem('music_bar_hidden') === 'true';
+
+    // SINKRONISASI DETIK (Ultra Fast)
+    function syncTime() {
+        if (!audio.paused) localStorage.setItem('music_currentTime', audio.currentTime);
+        requestAnimationFrame(syncTime);
+    }
+    requestAnimationFrame(syncTime);
+
+    function loadTrack(index, resume = true) {
+        const source = "/static/sounds/" + encodeURI(playlist[index].file);
+        if (audio.src !== window.location.origin + source) {
+            audio.src = source;
+            audio.load();
+        }
+        if (resume) {
+            const lastTime = localStorage.getItem('music_currentTime');
+            if (lastTime) audio.currentTime = parseFloat(lastTime) + 0.15;
+        }
+        localStorage.setItem('music_index', index);
+        updateUI(index, isMuted);
+    }
+
+    audio.onended = function() {
+        let nextIndex = (currentTrackIndex + 1) % playlist.length;
+        localStorage.setItem('music_currentTime', 0);
+        currentTrackIndex = nextIndex;
+        loadTrack(nextIndex, false);
+        playSafely();
+    };
+
+    function selectTrack(index) {
+        isMuted = false;
+        localStorage.setItem('music_muted', 'false');
+        localStorage.setItem('music_currentTime', 0);
+        localStorage.setItem('user_wants_music', 'true'); // Tandai user ingin music nyala
+        currentTrackIndex = index;
+        loadTrack(index, false);
+        playSafely();
+    }
+
+    function stopAudio() {
+        isMuted = true;
+        localStorage.setItem('music_muted', 'true');
+        localStorage.setItem('user_wants_music', 'false'); // Tandai user mematikan music
+        audio.pause();
+        updateUI(-1, true);
+    }
+
+    // Fungsi Play yang lebih "bandel"
+    function playSafely() {
+        if (isMuted) return;
+        
+        audio.play().then(() => {
+            console.log("Audio started successfully");
+        }).catch((err) => {
+            console.log("Autoplay blocked, waiting for interaction.");
+            // Jika diblokir browser, paksa jalan saat ada klik pertama
+            document.addEventListener('click', () => {
+                audio.play();
+            }, { once: true });
+        });
+    }
+
+    // --- DRAG LOGIC (Tetap Ada) ---
+    let isDragging = false;
+    function startDragging(e) {
+        isDragging = true;
+        const moveEvent = e.type === 'touchstart' ? 'touchmove' : 'mousemove';
+        const endEvent = e.type === 'touchstart' ? 'touchend' : 'mouseup';
+        const onMove = (event) => {
+            if (!isDragging) return;
+            let x = (event.type === 'touchmove') ? event.touches[0].clientX : event.clientX;
+            let y = (event.type === 'touchmove') ? event.touches[0].clientY : event.clientY;
+            restoreBtn.style.left = (x - 80) + 'px';
+            restoreBtn.style.top = (y - 20) + 'px';
+            restoreBtn.style.right = 'auto'; restoreBtn.style.bottom = 'auto';
+            localStorage.setItem('btn_x', restoreBtn.style.left);
+            localStorage.setItem('btn_y', restoreBtn.style.top);
+        };
+        const onEnd = () => { isDragging = false; document.removeEventListener(moveEvent, onMove); };
+        document.addEventListener(moveEvent, onMove);
+        document.addEventListener(endEvent, onEnd);
+    }
+
+    function toggleMusicBar(hide) {
+        musicBar.classList.toggle('hidden', hide);
+        restoreBtn.style.display = hide ? 'block' : 'none';
+        localStorage.setItem('music_bar_hidden', hide);
+    }
+
+    function updateUI(activeIndex, muted) {
+        document.querySelectorAll('.track-pill').forEach((p, i) => {
+            if (i === activeIndex && !muted) {
+                p.classList.add('active');
+                p.querySelector('i').className = 'fa-solid fa-compact-disc rotating';
+            } else {
+                p.classList.remove('active');
+                p.querySelector('i').className = 'fa-solid fa-play';
+            }
+        });
+        document.getElementById('pill-off').classList.toggle('active', muted);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        loadTrack(currentTrackIndex, true);
+        
+        // Kembalikan posisi tombol drag
+        if (localStorage.getItem('btn_x')) {
+            restoreBtn.style.left = localStorage.getItem('btn_x');
+            restoreBtn.style.top = localStorage.getItem('btn_y');
+            restoreBtn.style.right = 'auto'; restoreBtn.style.bottom = 'auto';
+        }
+
+        if (isBarHidden) toggleMusicBar(true);
+
+        // LOGIKA SAKTI: Jika sebelumnya user tidak mematikan music (STOP), maka paksa putar
+        const userWantsMusic = localStorage.getItem('user_wants_music') !== 'false';
+        if (userWantsMusic && !isMuted) {
+            playSafely();
+        }
+    });
+</script>

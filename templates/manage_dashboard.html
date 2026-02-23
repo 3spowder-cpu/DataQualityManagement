@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Manage Dashboard {{ module_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        body { 
+            font-family: 'Segoe UI', sans-serif; 
+            background: #020817; color: white; margin: 0; padding: 20px;
+        }
+        .container { max-width: 1100px; margin: auto; }
+        .card { 
+            background: rgba(255,255,255,0.05); padding: 30px; 
+            border-radius: 15px; border: 1px solid rgba(127, 211, 255, 0.2);
+            backdrop-filter: blur(10px); margin-bottom: 30px;
+        }
+        h2 { color: #7fd3ff; text-transform: uppercase; letter-spacing: 2px; margin-top: 0; }
+        
+        .form-group { margin-bottom: 25px; }
+        label.main-label { display: block; margin-bottom: 12px; font-weight: bold; color: #7fd3ff; font-size: 14px; }
+        
+        .input-text-main {
+            width: 100%; padding: 15px; border-radius: 8px; border: 1px solid #333;
+            background: #050c1a; color: white; font-size: 18px; outline: none; font-weight: bold;
+            box-sizing: border-box;
+        }
+
+        /* STYLE PILIHAN TIPE */
+        .type-selector {
+            display: flex; gap: 20px; margin-bottom: 15px;
+        }
+        .type-option {
+            cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 14px; padding: 10px 15px;
+            background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px solid #333; transition: 0.3s;
+        }
+        .type-option:hover { background: rgba(127, 211, 255, 0.1); }
+        .type-option input { cursor: pointer; }
+
+        .module-section {
+            background: rgba(0,0,0,0.2); padding: 20px; border-radius: 12px;
+            margin-bottom: 25px; border: 1px solid #222;
+        }
+        .section-header {
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 15px;
+        }
+        .select-all-btn {
+            background: rgba(255, 193, 7, 0.1); color: #ffc107; border: 1px solid #ffc107;
+            padding: 5px 12px; border-radius: 5px; cursor: pointer; font-size: 11px;
+        }
+
+        .branch-table { width: 100%; border-collapse: collapse; }
+        .branch-table td { padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        
+        .id-input {
+            width: 100%; padding: 8px 12px; border-radius: 5px; border: 1px solid #444;
+            background: #0a1226; color: #6dffb2; font-family: monospace; font-size: 13px;
+        }
+        .id-input:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        .btn-submit {
+            background: linear-gradient(45deg, #00c6ff, #0072ff);
+            color: white; border: none; padding: 20px; border-radius: 8px;
+            font-weight: bold; cursor: pointer; width: 100%; font-size: 16px;
+        }
+        
+        .list-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .list-table th { background: #0f172a; padding: 12px; text-align: left; color: #7fd3ff; }
+        .list-table td { padding: 12px; border-bottom: 1px solid #1e293b; }
+        .badge-tipe {
+            font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: bold; margin-right: 8px; vertical-align: middle;
+        }
+        .btn-edit { color: #2ecc71; cursor: pointer; margin-right: 10px; background: none; border: none; font-size: 18px; }
+        .btn-delete { color: #ef4444; cursor: pointer; background: none; border: none; text-decoration: none; font-size: 18px; }
+        
+        .back-link { display: inline-block; margin-bottom: 20px; color: #7fd3ff; text-decoration: none; font-weight: bold; }
+        .alert { padding: 15px; border-radius: 8px; margin-bottom: 20px; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <a href="{{ url_for('module_page', module_name=module_name, tahun=tahun) }}" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i> KEMBALI KE DASHBOARD {{ tahun }}
+    </a>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert" style="background: {% if category == 'success' %}#2ecc71{% else %}#ff4757{% endif %};">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h2><i class="fa-solid fa-plus-circle"></i> TAMBAH MENU MASSAL ({{ tahun }})</h2>
+        <form action="{{ url_for('add_module_input') }}" method="POST">
+            <input type="hidden" name="tahun" value="{{ tahun }}">
+            
+            <div class="form-group">
+                <label class="main-label">1. NAMA MENU / JUDUL KOLOM</label>
+                <input type="text" name="label" class="input-text-main" placeholder="Misal: MONITORING PRODUKSI" required>
+            </div>
+
+            <div class="form-group">
+                <label class="main-label">2. PILIH TIPE DASHBOARD</label>
+                <div class="type-selector">
+                    <label class="type-option">
+                        <input type="radio" name="tipe_link" value="spreadsheet" checked onclick="updatePlaceholder('ID Spreadsheet...')"> 
+                        <i class="fa-solid fa-file-excel" style="color: #2ecc71;"></i> SPREADSHEET ID
+                    </label>
+                    <label class="type-option">
+                        <input type="radio" name="tipe_link" value="looker" onclick="updatePlaceholder('ID Looker Studio...')"> 
+                        <i class="fa-solid fa-chart-line" style="color: #4285F4;"></i> LOOKER STUDIO ID
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="main-label">3. PILIH CABANG & INPUT ID</label>
+                
+                {% for cat_name, prefix, count in [('LPP', 'LPP', 3), ('PNP', 'PNP', 6), ('PCP', 'PCP', 5)] %}
+                <div class="module-section">
+                    <div class="section-header">
+                        <strong style="color: #6dffb2;">KATEGORI {{ cat_name }}</strong>
+                        <button type="button" class="select-all-btn" onclick="toggleSelectAll('{{ prefix }}')">
+                            <i class="fa-solid fa-check-double"></i> PILIH SEMUA {{ cat_name }}
+                        </button>
+                    </div>
+                    
+                    <table class="branch-table">
+                        <tbody>
+                            {% for i in range(1, count + 1) %}
+                            {% set code = prefix ~ "%02d" % i %}
+                            <tr>
+                                <td width="50">
+                                    <input type="checkbox" name="module_names" value="{{ code }}" class="check-{{ prefix }}" onchange="toggleInput(this, 'id_{{ code }}')">
+                                </td>
+                                <td width="80"><strong>{{ code }}</strong></td>
+                                <td>
+                                    <input type="text" name="id_{{ code }}" id="id_{{ code }}" class="id-input input-{{ prefix }}" placeholder="ID Spreadsheet..." disabled>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="btn-submit">SIMPAN DATA MASSAL KE TAHUN {{ tahun }}</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>
+            <i class="fa-solid fa-list-check"></i> DAFTAR MENU AKTIF 
+        </h2>
+        <table class="list-table">
+            <thead>
+                <tr>
+                    <th>Nama Menu (Label)</th>
+                    <th>ID Dashboard</th>
+                    <th width="120">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for button in buttons %}
+                <tr>
+                    <form action="{{ url_for('edit_button', id=button.id) }}" method="POST">
+                        <input type="hidden" name="tahun" value="{{ tahun }}">
+                        <td>
+                            {% if button.sheet_id.startswith('LS_') %}
+                                <span class="badge-tipe" style="background: rgba(66, 133, 244, 0.2); color: #4285F4; border: 1px solid #4285F4;">LOOKER</span>
+                            {% else %}
+                                <span class="badge-tipe" style="background: rgba(46, 204, 113, 0.2); color: #2ecc71; border: 1px solid #2ecc71;">SHEET</span>
+                            {% endif %}
+                            <input type="text" name="button_label" value="{{ button.button_label }}" 
+                                   style="background:rgba(0,0,0,0.3); color:white; border:1px solid #444; padding:8px; border-radius:4px; width:70%">
+                        </td>
+                        <td>
+                            <input type="text" name="sheet_id" value="{{ button.sheet_id }}" 
+                                   style="background:rgba(0,0,0,0.3); color:{% if button.sheet_id.startswith('LS_') %}#7fd3ff{% else %}#6dffb2{% endif %}; border:1px solid #444; padding:8px; border-radius:4px; width:95%">
+                        </td>
+                        <td>
+                            <button type="submit" class="btn-edit" title="Simpan Perubahan"><i class="fa-solid fa-floppy-disk"></i></button>
+                            <a href="{{ url_for('delete_button', id=button.id, tahun=tahun) }}" class="btn-delete" title="Hapus">
+                               <i class="fa-solid fa-trash-can"></i>
+                            </a>
+                        </td>
+                    </form>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    function updatePlaceholder(text) {
+        const allInputs = document.querySelectorAll('.id-input');
+        allInputs.forEach(input => {
+            input.placeholder = text;
+        });
+    }
+
+    function toggleInput(checkbox, inputId) {
+        const inputField = document.getElementById(inputId);
+        inputField.disabled = !checkbox.checked;
+        if (checkbox.checked) {
+            inputField.required = true;
+            inputField.focus();
+        } else {
+            inputField.required = false;
+            inputField.value = "";
+        }
+    }
+
+    function toggleSelectAll(prefix) {
+        const checkboxes = document.querySelectorAll('.check-' + prefix);
+        const inputs = document.querySelectorAll('.input-' + prefix);
+        const isFirstChecked = checkboxes[0].checked;
+        checkboxes.forEach((cb, index) => {
+            cb.checked = !isFirstChecked;
+            inputs[index].disabled = !cb.checked;
+            inputs[index].required = cb.checked;
+            if (!cb.checked) inputs[index].value = "";
+        });
+    }
+</script>
+
+{% include 'music_player.html' %}
+
+</body>
+</html>

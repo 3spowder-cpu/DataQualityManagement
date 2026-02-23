@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3S {{ module_name }} - Select Year</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --primary: #7fd3ff;
+            --bg-dark: #020817;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(127, 211, 255, 0.15);
+        }
+
+        body {
+            margin: 0; padding: 0; min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% -20%, #0c2c5f 0%, var(--bg-dark) 85%);
+            background-attachment: fixed;
+            color: white;
+            display: flex; flex-direction: column; align-items: center;
+            overflow-y: auto; overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background: 
+                url('https://www.transparenttextures.com/patterns/carbon-fibre.png'),
+                linear-gradient(rgba(127, 211, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(127, 211, 255, 0.03) 1px, transparent 1px);
+            background-size: auto, 45px 45px;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== DOUBLE SCAN LINE EFFECT ===== */
+        .scan-container {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1;
+        }
+        .scan-line {
+            position: absolute; width: 100%; height: 2px;
+            background: linear-gradient(to right, transparent, rgba(127, 211, 255, 0.4), transparent);
+            box-shadow: 0 0 15px rgba(127, 211, 255, 0.5);
+        }
+        /* Line 1: Normal speed */
+        .line-1 { animation: scanMove 6s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        /* Line 2: Slower & Reverse */
+        .line-2 { animation: scanMove 9s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse; opacity: 0.3; }
+
+        @keyframes scanMove {
+            0% { top: -5%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 105%; opacity: 0; }
+        }
+
+        /* ===== STICKY HEADER ===== */
+        .header-sticky {
+            position: sticky;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            background: linear-gradient(to bottom, rgba(2, 8, 23, 0.95) 0%, rgba(2, 8, 23, 0.7) 80%, transparent 100%);
+            backdrop-filter: blur(12px);
+            padding-bottom: 10px;
+        }
+
+        .top-section {
+            width: 100%;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo { 
+            width: 180px; 
+            filter: brightness(1.1) drop-shadow(0 0 10px rgba(127,211,255,0.2));
+        }
+
+        .btn-back-sticky {
+            text-decoration: none;
+            color: var(--primary);
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            padding: 10px 22px;
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            background: var(--glass);
+            transition: 0.4s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-back-sticky:hover {
+            background: rgba(127, 211, 255, 0.15);
+            border-color: var(--primary);
+            transform: translateX(-3px);
+            box-shadow: 0 0 15px rgba(127, 211, 255, 0.3);
+        }
+
+        /* ===== CONTENT AREA ===== */
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            padding: 60px 25px 100px;
+            text-align: center;
+            z-index: 2;
+        }
+
+        .title {
+            font-size: clamp(30px, 5vw, 42px);
+            letter-spacing: 12px;
+            font-weight: 800;
+            background: linear-gradient(to bottom, #fff 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            letter-spacing: 6px;
+            color: var(--primary);
+            opacity: 0.8;
+            margin: 15px 0 60px;
+        }
+
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .link-card {
+            padding: 60px 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            text-decoration: none;
+            color: white;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(15px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .link-card:hover {
+            transform: translateY(-12px);
+            background: rgba(127, 211, 255, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(127, 211, 255, 0.2);
+        }
+
+        .link-card i {
+            font-size: 55px;
+            color: var(--primary);
+            filter: drop-shadow(0 0 15px rgba(127, 211, 255, 0.4));
+        }
+
+        .link-card h3 {
+            margin: 0; font-size: 22px; letter-spacing: 2px; font-weight: 800;
+        }
+
+        @media (max-width: 768px) {
+            .logo { width: 140px; }
+            .title { letter-spacing: 6px; font-size: 28px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="scan-container">
+    <div class="scan-line line-1"></div>
+    <div class="scan-line line-2"></div>
+</div>
+
+<div class="header-sticky">
+    <div class="top-section">
+        <a href="{{ url_for('index') }}" class="btn-back-sticky">
+            <i class="fa-solid fa-arrow-left"></i> BACK
+        </a>
+        <img src="{{ url_for('static', filename='images/logo-paragon.png') }}" class="logo" alt="Logo">
+    </div>
+</div>
+
+<div class="container">
+    <h1 class="title">3S {{ module_name }}</h1>
+    <div class="subtitle">PILIH TAHUN DATA</div>
+
+    <div class="links-grid">
+        {% if tahun_list %}
+            {% for row in tahun_list %}
+            <a class="link-card" href="{{ url_for('module_page', module_name=module_name, tahun=row['tahun']) }}">
+                <i class="fa-solid fa-calendar-check"></i>
+                <h3>TAHUN {{ row['tahun'] }}</h3>
+                <p style="font-size: 11px; opacity: 0.5; letter-spacing: 1px;">KLIK UNTUK AKSES DATA</p>
+            </a>
+            {% endfor %}
+        {% else %}
+            <div class="link-card" style="grid-column: 1/-1; opacity: 0.5;">
+                <i class="fa-solid fa-database-slash"></i>
+                <h3>DATA TIDAK DITEMUKAN</h3>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% include 'maintenance_popup.html' %}
+{% include 'music_player.html' %}
+
+</body>
+</html>

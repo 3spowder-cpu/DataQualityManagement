@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live QC Editor | 3S System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Base Setup */
+        body, html { 
+            margin: 0; padding: 0; height: 100%; 
+            overflow: hidden; background: #020d08; 
+            font-family: 'Segoe UI', sans-serif; 
+        }
+        
+        /* Bar Navigasi Atas */
+        .editor-header {
+            height: 50px; 
+            background: #020d08; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            padding: 0 25px; 
+            border-bottom: 2px solid #2ecc71; 
+            box-sizing: border-box;
+            position: relative; 
+        }
+
+        .title-info { 
+            color: #6dffb2; 
+            font-size: 13px; 
+            letter-spacing: 2px; 
+            font-weight: bold;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(109, 255, 178, 0.3);
+        }
+
+        /* Tombol Kembali */
+        .btn-back {
+            position: absolute;
+            left: 20px;
+            background: rgba(109, 255, 178, 0.1);
+            color: #6dffb2 !important;
+            text-decoration: none;
+            padding: 6px 15px;
+            border: 1px solid #6dffb2;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            z-index: 10;
+        }
+
+        .btn-back:hover {
+            background: #6dffb2;
+            color: #020d08 !important;
+        }
+
+        /* Tombol Open Original */
+        .admin-link {
+            position: absolute; 
+            right: 20px; 
+            background: #f1c40f; 
+            color: #020d08 !important;
+            text-decoration: none;
+            padding: 6px 15px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.3);
+            z-index: 10;
+        }
+
+        .admin-link:hover {
+            background: #fff;
+            transform: translateY(-2px);
+        }
+
+        /* Container Iframe */
+        .iframe-container {
+            width: 100%;
+            height: calc(100% - 50px); 
+            background: #fff;
+            position: relative;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+    <div class="editor-header">
+        {% if source == 'matriks' %}
+            <a href="{{ url_for('matriks_pilihan', tahun=tahun) }}" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> BACK
+            </a>
+        {% elif source == '3s' %}
+            <a href="{{ url_for('module_page', module_name=module_name, tahun=tahun) }}" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> BACK
+            </a>
+        {% else %}
+            <a href="javascript:history.back()" class="btn-back">
+                <i class="fa-solid fa-arrow-left"></i> BACK
+            </a>
+        {% endif %}
+        
+        <div class="title-info">
+        <i class="fa-solid fa-shield-halved"></i> SECURE LIVE EDITOR SYSTEM
+    </div>
+
+        {% if current_user.email.lower() == 'anonymush84@gmail.com' %}
+        <a href="https://docs.google.com/spreadsheets/d/{{ sheet_id }}/edit" 
+           target="_blank" 
+           class="admin-link">
+            <i class="fa-solid fa-external-link"></i> OPEN ORIGINAL
+        </a>
+        {% endif %}
+    </div>
+
+    <div class="iframe-container">
+        <iframe src="https://docs.google.com/spreadsheets/d/{{ sheet_id }}/edit?rm=minimal&widget=true" 
+                allowfullscreen>
+        </iframe>
+    </div>
+
+    <script>
+        // Blokir Inspect Element agar lebih aman
+        document.onkeydown = function(e) {
+            if(e.keyCode == 123) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
+            if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+        };
+    </script>
+    {% include 'music_player.html' %}
+</body>
+</html>

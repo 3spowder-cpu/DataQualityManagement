@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>3S Access Monitor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* FOKUS: HANYA ANIMASI & BACKGROUND */
+        body { 
+            /* Background Emerald Dark Gradient */
+            background: radial-gradient(circle at top, #021a11 0%, #000000 100%); 
+            background-attachment: fixed;
+            color: white; 
+            font-family: 'Segoe UI', sans-serif; 
+            padding: 40px; 
+            margin: 0; 
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Animasi Grid Laser di Background */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(52, 211, 153, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(52, 211, 153, 0.05) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+        }
+
+        /* Efek Scanline Layar Monitor */
+        body::after {
+            content: " ";
+            display: block;
+            position: fixed;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+            z-index: 1000;
+            background-size: 100% 4px;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .monitor-container { 
+            max-width: 1100px; 
+            margin: auto; 
+            background: rgba(255, 255, 255, 0.02); 
+            padding: 30px; 
+            border-radius: 15px; 
+            border: 1px solid rgba(52, 211, 153, 0.3); /* Border Hijau Glow */
+            backdrop-filter: blur(10px); 
+            box-shadow: 0 0 20px rgba(52, 211, 153, 0.1);
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .back-link { color: #34d399; text-decoration: none; font-size: 13px; margin-bottom: 20px; display: inline-block; transition: 0.3s; }
+        .back-link:hover { color: white; text-shadow: 0 0 8px #34d399; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { text-align: left; color: #34d399; text-transform: uppercase; font-size: 10px; letter-spacing: 2px; padding: 15px; border-bottom: 2px solid rgba(52, 211, 153, 0.3); }
+        td { padding: 15px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); font-size: 13px; vertical-align: middle; transition: 0.2s; }
+        
+        tr:hover td { background: rgba(52, 211, 153, 0.05); }
+
+        /* Tags & Badges */
+        .line-tag { color: #34d399; font-weight: bold; margin-right: 8px; font-family: monospace; }
+        .platform-tag { font-size: 9px; padding: 2px 5px; background: rgba(52, 211, 153, 0.1); border-radius: 4px; color: #34d399; border: 1px solid rgba(52, 211, 153, 0.2); }
+        .badge { padding: 5px 10px; border-radius: 4px; font-size: 10px; font-weight: 800; letter-spacing: 1px; display: inline-block; }
+        .badge-writer { background: #34d399; color: #052010; box-shadow: 0 0 10px rgba(52, 211, 153, 0.3); }
+        .badge-reader { background: #1e40af; color: #fff; }
+        
+        /* Year Tag */
+        .year-tag { font-size: 10px; padding: 2px 6px; background: rgba(255, 193, 7, 0.15); border-radius: 4px; color: #ffc107; border: 1px solid rgba(255, 193, 7, 0.3); font-weight: bold; margin: 0 5px; }
+
+        .btn-revoke { background: none; border: 1px solid #ff4d4d; color: #ff4d4d; padding: 6px 15px; border-radius: 5px; cursor: pointer; transition: 0.3s; font-size: 11px; font-weight: bold; }
+        .btn-revoke:hover { background: #ff4d4d; color: white; box-shadow: 0 0 15px rgba(255, 77, 77, 0.4); transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <div class="monitor-container">
+        <a href="{{ url_for('pilih_powder') }}" class="back-link"><i class="fas fa-arrow-left"></i> Kembali ke Menu</a>
+        <h2 style="margin: 0; letter-spacing: 3px; text-transform: uppercase;">User Access Monitoring</h2>
+        <p style="color: #34d399; font-size: 12px; margin-bottom: 25px; opacity: 0.8;">Daftar seluruh izin akses yang terdaftar di database 3S</p>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Email User</th>
+                    <th>Dashboard Information</th>
+                    <th>Access Level</th>
+                    <th style="text-align: center;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for akses in akses_list %}
+                <tr>
+                    <td style="font-weight: 500; color: rgba(255,255,255,0.9);">{{ akses.email }}</td>
+                    
+                    <td>
+                        <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+                            <span class="line-tag">
+                                {% if akses.button_label %}
+                                    {% if 'LPP01' in akses.button_label %}[LPP01]
+                                    {% elif 'LPP02' in akses.button_label %}[LPP02]
+                                    {% elif 'PNP03' in akses.button_label %}[PNP03]
+                                    {% elif 'PCP01' in akses.button_label %}[PCP01]
+                                    {% elif 'PNP01' in akses.button_label %}[PNP01]
+                                    {% endif %}
+                                {% endif %}
+                            </span>
+                            
+                            <span style="font-weight: 600;">{{ akses.button_label if akses.button_label else 'Direct: ' ~ akses.sheet_key[:10] ~ '...' }}</span>
+                            
+                            <span style="opacity: 0.5; font-size: 11px;">({{ akses.module_name if akses.module_name else '-' }})</span>
+                            
+                            {% if akses.tahun %}
+                            <span class="year-tag">FY-{{ akses.tahun }}</span>
+                            {% endif %}
+
+                            <span class="platform-tag">
+                                {% if akses.sheet_key.startswith('LS_') %}Looker{% else %}Sheets{% endif %}
+                            </span>
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="badge badge-{{ akses.role }}">
+                            {{ 'EDITOR' if akses.role == 'writer' else 'VIEWER' }}
+                        </span>
+                    </td>
+
+                    <td style="text-align: center;">
+                        <form action="/proses_revoke_3s" method="POST" onsubmit="return confirm('Cabut akses untuk {{ akses.email }}?')">
+                            <input type="hidden" name="email" value="{{ akses.email }}">
+                            <input type="hidden" name="sheet_id" value="{{ akses.sheet_key }}">
+                            <button type="submit" class="btn-revoke">
+                                <i class="fas fa-trash-alt" style="margin-right: 5px;"></i> Revoke
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include 'music_player.html' %}
+</body>
+</html>

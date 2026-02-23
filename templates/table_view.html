@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QC Editor API</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <style>
+        .editable:focus {
+            background-color: #fffde7;
+            outline: 2px solid #ffd600;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <div class="container-fluid mt-4">
+        <div class="d-flex justify-content-between mb-3">
+            <h4>Editor Matriks (API Mode)</h4>
+            <a href="/pilih-powder" class="btn btn-secondary">Kembali</a>
+        </div>
+        
+        <div class="table-responsive bg-white shadow-sm p-3">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        {% for h in headers %}
+                        <th>{{ h }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row_idx in range(records|length) %}
+                    <tr>
+                        {% for col_idx in range(headers|length) %}
+                        <td class="editable" 
+                            contenteditable="true" 
+                            onblur="saveData(this, {{ row_idx }}, {{ col_idx }})">
+                            {{ records[row_idx][col_idx] if col_idx < records[row_idx]|length else '' }}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+    function saveData(element, row, col) {
+        const newValue = element.innerText;
+        const sheetId = "{{ sheet_id }}";
+
+        fetch('/update-data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                sheet_id: sheetId,
+                row: row,
+                col: col,
+                value: newValue
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === 'success') {
+                element.style.backgroundColor = "#d4edda"; // Hijau jika sukses
+                setTimeout(() => element.style.backgroundColor = "transparent", 1000);
+            } else {
+                alert("Gagal simpan: " + data.message);
+                element.style.backgroundColor = "#f8d7da"; // Merah jika gagal
+            }
+        })
+        .catch(err => console.error("Error:", err));
+    }
+    </script>
+    {% include 'music_player.html' %}
+</body>
+</html>

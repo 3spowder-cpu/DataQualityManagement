@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activity Logs | Admin Monitoring</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    
+    <style>
+        * { box-sizing: border-box; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #021a12; }
+        ::-webkit-scrollbar-thumb { background: #1a5c48; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6dffb2; }
+
+        body {
+            margin: 0; padding: 40px 20px; min-height: 100vh;
+            background: radial-gradient(circle at top right, #0e4535 0%, #031d16 100%);
+            background-attachment: fixed;
+            font-family: "Segoe UI", Roboto, sans-serif; 
+            color: #eafff5;
+            overflow-y: auto; overflow-x: hidden;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* Tekstur Carbon Fiber */
+        body::after {
+            content: "";
+            position: fixed; inset: 0;
+            background-image: url('https://www.transparenttextures.com/patterns/carbon-fibre.png');
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ===== DOUBLE SCANNER ANIMATION ===== */
+        .scanner-container {
+            position: fixed; inset: 0; pointer-events: none; z-index: 1;
+        }
+        .scanner-line {
+            position: absolute; width: 100%; height: 1.5px;
+            background: linear-gradient(to right, transparent, rgba(109, 255, 178, 0.5), transparent);
+        }
+        .scanner-1 { animation: scanVertical 10s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+        .scanner-2 { animation: scanVertical 15s cubic-bezier(0.4, 0, 0.2, 1) infinite reverse; opacity: 0.3; }
+        
+        @keyframes scanVertical {
+            0% { top: -5%; opacity: 0; }
+            50% { opacity: 1; }
+            100% { top: 105%; opacity: 0; }
+        }
+
+        .container-custom { 
+            max-width: 1100px; width: 100%; 
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(109, 255, 178, 0.2);
+            border-radius: 30px;
+            padding: 40px;
+            z-index: 2;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(109, 255, 178, 0.1);
+            padding-bottom: 20px;
+        }
+
+        .btn-nav-custom {
+            display: inline-flex; align-items: center; gap: 10px;
+            text-decoration: none; color: #6dffb2 !important; font-size: 11px; font-weight: 700;
+            padding: 10px 20px; border: 1px solid rgba(109, 255, 178, 0.25); border-radius: 50px;
+            background: rgba(109, 255, 178, 0.05); text-transform: uppercase; letter-spacing: 2px;
+            transition: 0.3s;
+        }
+        .btn-nav-custom:hover {
+            background: rgba(109, 255, 178, 0.15); border-color: #6dffb2;
+            transform: translateX(-5px);
+        }
+
+        .btn-clear {
+            color: #ff4d4d !important; font-size: 11px; text-decoration: none; 
+            border: 1px solid rgba(255,77,77,0.3); padding: 10px 20px; border-radius: 50px;
+            background: rgba(255,77,77,0.05); text-transform: uppercase; letter-spacing: 1px;
+            transition: 0.3s; font-weight: 700;
+        }
+        .btn-clear:hover {
+            background: #ff4d4d; color: #fff !important;
+            box-shadow: 0 0 15px rgba(255,77,77,0.4);
+        }
+
+        /* ===== TABLE DESIGN ===== */
+        .table-responsive {
+            border-radius: 15px;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        table { width: 100%; border-collapse: collapse; font-size: 13px; color: #eafff5; }
+        
+        th { 
+            background: rgba(109, 255, 178, 0.1);
+            text-align: left; padding: 15px; 
+            color: #6dffb2; text-transform: uppercase; letter-spacing: 1px;
+            border-bottom: 2px solid rgba(109, 255, 178, 0.3);
+        }
+
+        td { padding: 15px; border-bottom: 1px solid rgba(109, 255, 178, 0.1); }
+        
+        tr:hover { background: rgba(109, 255, 178, 0.05); }
+
+        .time { color: #7fd3ff; font-family: 'Courier New', monospace; font-weight: bold; }
+        .user-name { font-weight: 600; color: #fff; }
+        .email { opacity: 0.6; font-size: 12px; }
+        .action-tag { 
+            background: rgba(109, 255, 178, 0.1); 
+            color: #6dffb2; padding: 4px 10px; 
+            border-radius: 4px; border: 1px solid rgba(109, 255, 178, 0.2);
+            display: inline-block; font-weight: bold;
+        }
+
+        h2 { 
+            letter-spacing: 5px; font-weight: 900; margin: 0;
+            background: linear-gradient(90deg, #fff, #6dffb2, #fff);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            background-size: 200% auto; animation: shimmer 6s linear infinite;
+        }
+        @keyframes shimmer { to { background-position: 200% center; } }
+
+        @media (max-width: 768px) {
+            .header-section { flex-direction: column; gap: 20px; text-align: center; }
+            .container-custom { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="scanner-container">
+        <div class="scanner-line scanner-1"></div>
+        <div class="scanner-line scanner-2"></div>
+    </div>
+
+    <div class="container-custom">
+        <div class="header-section">
+            <a href="{{ url_for('user_list') }}" class="btn-nav-custom">
+                <i class="fa-solid fa-arrow-left"></i> BACK
+            </a>
+            <h2>ACTIVITY LOGS</h2>
+            <a href="{{ url_for('clear_logs') }}" class="btn-clear" onclick="return confirm('Hapus semua log aktivitas?')">
+                <i class="fa-solid fa-trash-can"></i> CLEAR LOGS
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th><i class="fa-regular fa-clock"></i> Waktu (UTC)</th>
+                        <th><i class="fa-regular fa-user"></i> Nama</th>
+                        <th><i class="fa-regular fa-envelope"></i> Email</th>
+                        <th><i class="fa-solid fa-bolt"></i> Aktivitas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td class="time">{{ log.waktu }}</td>
+                        <td class="user-name">{{ log.nama }}</td>
+                        <td class="email">{{ log.email }}</td>
+                        <td><span class="action-tag">{{ log.aktivitas }}</span></td>
+                    </tr>
+                    {% endfor %}
+                    {% if not logs %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 50px; opacity: 0.5;">
+                            <i class="fa-solid fa-inbox" style="font-size: 30px; display: block; margin-bottom: 10px;"></i>
+                            Tidak ada aktivitas tercatat.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    {% include 'music_player.html' %}
+</body>
+</html>
